@@ -1,0 +1,149 @@
+<footer class="footer">
+    <!-- Premium Background Effects -->
+    <div class="footer-bg-glass">
+        <div class="glow-orb g1"></div>
+        <div class="glow-orb g2"></div>
+    </div>
+
+    <div class="footer-container">
+        <!-- Main Grid Area -->
+        <div class="footer-grid">
+            
+            <!-- 1. Brand & Vision Column -->
+            <div class="f-col brand-vision">
+                <div class="brand-signature">
+                    <div class="logo-shield">
+                        <i class="ri-store-2-fill"></i>
+                        <div class="shield-glimmer"></div>
+                    </div>
+                    <div class="brand-identity">
+                        <h2 class="brand-name">STORE</h2>
+                        <p class="brand-tagline">{{ 'COMMON.STORE_NAME' | translate }}</p>
+                    </div>
+                </div>
+                
+                <p class="vision-text">
+                    {{ (storeService.settings$ | async)?.aboutSection || ('FOOTER.ABOUT' | translate) }}
+                </p>
+
+                <div class="social-horizon">
+                    <span class="horizon-label">{{ 'HOME.FOLLOW_US' | translate }}</span>
+                    <div class="social-buttons">
+                        <a *ngIf="(storeService.settings$ | async)?.facebookUrl" [href]="(storeService.settings$ | async)?.facebookUrl" target="_blank" class="s-btn" aria-label="Facebook">
+                            <i class="ri-facebook-fill"></i>
+                        </a>
+                        <a *ngIf="(storeService.settings$ | async)?.instagramUrl" [href]="(storeService.settings$ | async)?.instagramUrl" target="_blank" class="s-btn" aria-label="Instagram">
+                            <i class="ri-instagram-line"></i>
+                        </a>
+                        <a *ngIf="(storeService.settings$ | async)?.twitterUrl" [href]="(storeService.settings$ | async)?.twitterUrl" target="_blank" class="s-btn" aria-label="X">
+                            <i class="ri-twitter-x-line"></i>
+                        </a>
+                        <a *ngIf="(storeService.settings$ | async)?.linkedInUrl" [href]="(storeService.settings$ | async)?.linkedInUrl" target="_blank" class="s-btn" aria-label="LinkedIn">
+                            <i class="ri-linkedin-fill"></i>
+                        </a>
+                        <a href="https://github.com" target="_blank" class="s-btn" aria-label="GitHub">
+                            <i class="ri-github-fill"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Strategic Links -->
+            <div class="f-col">
+                <h3 class="col-heading">{{ 'FOOTER.CATALOG' | translate }}</h3>
+                <nav class="f-nav">
+                    <a routerLink="/catalog" class="nav-link"><span>{{ 'NAV.SHOP' | translate }}</span></a>
+                    <a routerLink="/collections" class="nav-link"><span>{{ 'NAV.COLLECTIONS' | translate }}</span></a>
+                    <a routerLink="/cart" class="nav-link"><span>{{ 'NAV.CART' | translate }}</span></a>
+                    <a routerLink="/wishlist" class="nav-link"><span>{{ 'NAV.WISHLIST' | translate }}</span></a>
+                </nav>
+            </div>
+
+            <!-- 3. Pulse / Fast Access -->
+            <div class="f-col">
+                <h3 class="col-heading">{{ 'FOOTER.QUICK_LINKS' | translate }}</h3>
+                <nav class="f-nav pulse-nav">
+                    <a routerLink="/track-order" class="nav-link">
+                        <i class="ri-compass-3-line"></i>
+                        <span>{{ 'NAV.TRACK_ORDER' | translate }}</span>
+                    </a>
+                    <a routerLink="/support/faq" class="nav-link">
+                        <i class="ri-questionnaire-line"></i>
+                        <span>{{ 'SUPPORT.FAQ' | translate }}</span>
+                    </a>
+                    <a routerLink="/profile" class="nav-link">
+                        <i class="ri-user-6-line"></i>
+                        <span>{{ 'NAV.PROFILE' | translate }}</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- 4. Direct Connect -->
+            <div class="f-col">
+                <h3 class="col-heading">{{ 'FOOTER.CONTACT' | translate }}</h3>
+                <div class="connect-list">
+                    <div class="connect-chip" *ngIf="(storeService.settings$ | async)?.contactPhoneNumbers?.[0] as phone">
+                        <div class="chip-icon"><i class="ri-phone-fill"></i></div>
+                        <div class="chip-content">
+                            <span class="label">{{ 'CONTACT.PHONE' | translate }}</span>
+                            <span class="value">{{ phone }}</span>
+                        </div>
+                    </div>
+                    <div class="connect-chip" *ngIf="(storeService.settings$ | async)?.contactEmails?.[0] as email">
+                        <div class="chip-icon"><i class="ri-mail-open-fill"></i></div>
+                        <div class="chip-content">
+                            <span class="label">{{ 'CONTACT.EMAIL' | translate }}</span>
+                            <span class="value">{{ email }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Elite Intel (Newsletter) -->
+            <div class="f-col intel-col">
+                <div class="glass-intel-card">
+                    <h3 class="intel-title">{{ 'HOME.JOIN_WORLD' | translate }}</h3>
+                    <p class="intel-desc">{{ 'HOME.NEWSLETTER_SUB' | translate }}</p>
+                    
+                    <div class="intel-form">
+                        <input type="email" [placeholder]="'AUTH.EMAIL' | translate" spellcheck="false">
+                        <button class="intel-submit">
+                            <i class="ri-arrow-right-line"></i>
+                        </button>
+                    </div>
+
+                    <div class="trust-bar">
+                        <div class="trust-item">
+                            <i class="ri-checkbox-circle-fill"></i>
+                            <span>{{ 'HOME.SECURE_PAYMENTS' | translate }}</span>
+                        </div>
+                        <div class="payment-suite">
+                            <i class="ri-visa-line"></i>
+                            <i class="ri-mastercard-line"></i>
+                            <i class="ri-paypal-line"></i>
+                            <i class="ri-apple-pay-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Basement / Bottom Logic -->
+        <div class="footer-basement">
+            <div class="basement-left">
+                <p class="copyright-echo">
+                    &copy; {{ currentYear }} <span class="accent-text">{{ ((storeService.settings$ | async)?.storeName | translate) || ('COMMON.STORE_NAME' | translate) }}</span>. 
+                    {{ 'FOOTER.RIGHTS' | translate }}
+                </p>
+            </div>
+            
+            <div class="basement-right">
+                <div class="legal-nexus">
+                    <a href="#">{{ 'FOOTER.PRIVACY' | translate }}</a>
+                    <div class="nexus-dot"></div>
+                    <a href="#">{{ 'FOOTER.TERMS' | translate }}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

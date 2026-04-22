@@ -1,0 +1,237 @@
+<nav class="navbar" [class.scrolled]="isScrolled" [class.hidden]="isNavHidden">
+    <!-- Top Scrolling Promo Bar -->
+    <div class="promo-bar" *ngIf="offers().length > 0">
+        <div class="promo-track">
+            <div class="promo-item" *ngFor="let offer of offers()">
+                <span class="p-tag">{{ offer.discountText || 'OFFER' }}</span>
+                <span class="p-msg">{{ offer.title }}</span>
+                <a [routerLink]="['/collections', offer.slug]" class="p-link">
+                    <span>{{ 'COMMON.VIEW_COLLECTION' | translate }}</span>
+                    <i class="ri-arrow-right-line"></i>
+                </a>
+            </div>
+            <!-- Duplicate for infinite scroll -->
+            <div class="promo-item" *ngFor="let offer of offers()">
+                <span class="p-tag">{{ offer.discountText || 'OFFER' }}</span>
+                <span class="p-msg">{{ offer.title }}</span>
+                <a [routerLink]="['/collections', offer.slug]" class="p-link">
+                    <span>{{ 'COMMON.VIEW_COLLECTION' | translate }}</span>
+                    <i class="ri-arrow-right-line"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Container -->
+    <div class="nav-container">
+        <!-- 1. Logo Pill -->
+        <div class="nav-left">
+            <a routerLink="/" class="logo-box">
+                <i class="ri-store-2-fill logo-icon"></i>
+                <span class="logo-text">STORE</span>
+            </a>
+        </div>
+
+        <!-- 2. Command Center (The Pill) - Desktop Only -->
+        <div class="nav-center desktop-only">
+            <div class="command-pill">
+                <div class="links-group">
+                    <a routerLink="/catalog" routerLinkActive="active" class="command-item">
+                        {{ 'NAV.SHOP' | translate }}
+                    </a>
+                </div>
+
+                <div class="pill-search" (click)="$event.stopPropagation()">
+                    <i class="ri-search-2-line search-icon"></i>
+                    <input type="text" 
+                           [placeholder]="'COMMON.SEARCH' | translate"
+                           [value]="searchQuery()"
+                           (input)="onSearchInput($event)"
+                           (keyup.enter)="onSearch()"
+                           (focus)="showSearchResults.set(true)">
+                    
+                    <button class="clear-btn" *ngIf="searchQuery()" (click)="closeSearchResults()">
+                        <i class="ri-close-line"></i>
+                    </button>
+
+                    <div class="search-results-overlay" *ngIf="showSearchResults() && (searchQuery().length >= 2)">
+                        <div class="search-loader" *ngIf="isSearching()">
+                            <div class="spinner"></div>
+                            <span>Searching for "{{ searchQuery() }}"...</span>
+                        </div>
+
+                        <div class="results-container" *ngIf="!isSearching() && searchResults().length > 0">
+                            <div class="result-item" *ngFor="let result of searchResults()" (click)="navigateToResult(result)">
+                                <div class="item-img">
+                                    <img [src]="resolveImageUrl(result.imageUrl)" *ngIf="result.imageUrl" alt="item">
+                                    <div class="img-placeholder" *ngIf="!result.imageUrl">
+                                        <i [class]="result.type === 'Product' ? 'ri-box-3-line' : 'ri-stack-line'"></i>
+                                    </div>
+                                </div>
+                                <div class="item-info">
+                                    <h4 class="name">{{ result.name }}</h4>
+                                    <div class="meta">
+                                        <span class="type-tag" [class]="result.type.toLowerCase()">{{ result.type }}</span>
+                                        <span class="price" *ngIf="result.price">{{ result.price | currency:'EGP':'symbol-narrow' }}</span>
+                                    </div>
+                                </div>
+                                <i class="ri-arrow-right-up-line arrow"></i>
+                            </div>
+                            <div class="view-all-results" (click)="onSearch()">
+                                <span>See all results for "{{ searchQuery() }}"</span>
+                                <i class="ri-arrow-right-line"></i>
+                            </div>
+                        </div>
+
+                        <div class="no-results" *ngIf="!isSearching() && searchResults().length === 0">
+                            <i class="ri-search-eye-line"></i>
+                            <p>No results found for "{{ searchQuery() }}"</p>
+                            <span>Try different keywords or filters.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Right Icons & Mobile Trigger -->
+        <div class="nav-right">
+            <div class="action-wrap">
+                <!-- Hamburger Menu Trigger (Mobile/Tablet) -->
+                <button class="menu-trigger mobile-tablet-only" (click)="toggleMobileMenu()">
+                    <i [class]="isMobileMenuOpen() ? 'ri-close-line' : 'ri-menu-4-fill'"></i>
+                </button>
+
+                <!-- Desktop Lang Switcher -->
+                <div class="elite-lang-pill desktop-only">
+                    <button class="lang-btn" [class.active]="langService.currentLang() === 'en'" (click)="langService.setLanguage('en')">EN</button>
+                    <button class="lang-btn" [class.active]="langService.currentLang() === 'ar'" (click)="langService.setLanguage('ar')">العربية</button>
+                </div>
+
+                <div class="icon-actions">
+                    <a routerLink="/dashboard" class="action-btn desktop-only" *ngIf="authService.isAdmin()">
+                        <i class="ri-speed-up-line"></i>
+                    </a>
+                    
+                    <a routerLink="/support" class="action-btn desktop-only">
+                        <i class="ri-customer-service-2-line"></i>
+                        <span class="btn-tooltip">{{ 'NAV.SUPPORT' | translate }}</span>
+                    </a>
+
+                    <button class="action-btn theme-toggle desktop-only" (click)="themeService.toggleTheme()">
+                        <i [class]="themeService.currentTheme === 'light' ? 'ri-moon-clear-line' : 'ri-sun-line'"></i>
+                    </button>
+                    <a routerLink="/profile" class="action-btn desktop-only" *ngIf="authService.currentUser$ | async; else loginLink">
+                        <i class="ri-user-4-line"></i>
+                    </a>
+                    <ng-template #loginLink>
+                        <a routerLink="/auth/login" class="action-btn login-pro desktop-only">
+                            <i class="ri-door-lock-line"></i>
+                            <span class="btn-tooltip">{{ 'NAV.LOGIN' | translate }}</span>
+                        </a>
+                    </ng-template>
+
+                    <a routerLink="/wishlist" class="action-btn">
+                        <i class="ri-heart-3-line"></i>
+                        <span class="badge" *ngIf="wishlistService.itemCount() > 0">{{ wishlistService.itemCount() }}</span>
+                    </a>
+                    <a routerLink="/cart" class="action-btn">
+                        <i class="ri-shopping-cart-2-line"></i>
+                        <span class="badge" *ngIf="cartService.itemCount() > 0">{{ cartService.itemCount() }}</span>
+                    </a>
+
+                    <button class="action-btn logout-pro desktop-only" *ngIf="authService.currentUser$ | async" (click)="authService.logout()">
+                        <i class="ri-logout-box-r-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. ELITE MOBILE SIDEBAR -->
+    <div class="mobile-sidebar-overlay" [class.open]="isMobileMenuOpen()" (click)="isMobileMenuOpen.set(false)">
+        <div class="sidebar-content" (click)="$event.stopPropagation()">
+            <div class="sidebar-header">
+                <div class="logo-box">
+                    <i class="ri-store-2-fill logo-icon"></i>
+                    <span class="logo-text">STORE</span>
+                </div>
+                <button class="close-sidebar" (click)="isMobileMenuOpen.set(false)">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-body">
+                <!-- User Profile Intro -->
+                <div class="user-intro" *ngIf="authService.currentUser$ | async; else guestIntro">
+                    <div class="u-avatar">{{ authService.getUsername().charAt(0).toUpperCase() }}</div>
+                    <div class="u-meta">
+                        <span class="u-name">{{ authService.getUsername() }}</span>
+                        <span class="u-badge">{{ authService.getUserRole() }}</span>
+                    </div>
+                </div>
+                <ng-template #guestIntro>
+                    <div class="user-intro guest" (click)="isMobileMenuOpen.set(false)" routerLink="/auth/login">
+                        <div class="u-avatar guest-icon"><i class="ri-user-smile-line"></i></div>
+                        <div class="u-meta">
+                            <span class="u-name">{{ 'NAV.LOGIN' | translate }}</span>
+                            <span class="u-email">{{ 'AUTH.CHOOSE_ACCOUNT' | translate }}</span>
+                        </div>
+                    </div>
+                </ng-template>
+
+                <!-- Search inside Sidebar -->
+                <div class="sidebar-search">
+                    <i class="ri-search-2-line"></i>
+                    <input type="text" 
+                           [placeholder]="'COMMON.SEARCH' | translate"
+                           (input)="onSearchInput($event)"
+                           (keyup.enter)="onSearch()">
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="sidebar-links">
+                    <span class="section-title">{{ 'NAV.CAT_MENU' | translate }}</span>
+                    <a routerLink="/catalog" routerLinkActive="active" (click)="isMobileMenuOpen.set(false)" class="s-link">
+                        <i class="ri-store-2-line"></i>
+                        <span>{{ 'NAV.SHOP' | translate }}</span>
+                    </a>
+                    <a routerLink="/support" routerLinkActive="active" (click)="isMobileMenuOpen.set(false)" class="s-link">
+                        <i class="ri-customer-service-2-line"></i>
+                        <span>{{ 'NAV.SUPPORT' | translate }}</span>
+                    </a>
+                </div>
+
+                <!-- Settings/Actions -->
+                <div class="sidebar-actions">
+                    <span class="section-title">{{ 'NAV.SYSTEM_CONFIG' | translate }}</span>
+                    <div class="s-action" (click)="themeService.toggleTheme()">
+                        <div class="sa-left">
+                            <i [class]="themeService.currentTheme === 'light' ? 'ri-moon-clear-line' : 'ri-sun-line'"></i>
+                            <span>{{ 'NAV.THEME' | translate }}</span>
+                        </div>
+                        <div class="sa-right">
+                            <span class="theme-name">{{ themeService.currentTheme | uppercase }}</span>
+                        </div>
+                    </div>
+
+                    <div class="s-action" (click)="langService.setLanguage(langService.currentLang() === 'en' ? 'ar' : 'en')">
+                        <div class="sa-left">
+                            <i class="ri-global-line"></i>
+                            <span>{{ 'NAV.LANGUAGE' | translate }}</span>
+                        </div>
+                        <div class="sa-right">
+                            <span class="lang-code">{{ langService.currentLang() === 'en' ? 'EN' : 'العربية' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="s-action logout" *ngIf="authService.currentUser$ | async" (click)="authService.logout(); isMobileMenuOpen.set(false)">
+                        <div class="sa-left">
+                            <i class="ri-logout-box-r-line"></i>
+                            <span>{{ 'NAV.SIGN_OUT' | translate }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

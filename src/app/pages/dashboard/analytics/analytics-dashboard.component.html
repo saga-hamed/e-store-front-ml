@@ -1,0 +1,359 @@
+<div class="analytics-dashboard animate-fade-in">
+    <div class="overview-header">
+        <div class="title-block">
+            <h1><i class="ri-brain-line"></i> {{ 'DASHBOARD_ANALYTICS.TITLE' | translate }}</h1>
+            <p class="subtitle">{{ 'DASHBOARD_ANALYTICS.SUBTITLE' | translate }}</p>
+        </div>
+        <div class="header-actions">
+            <div class="updated" *ngIf="lastUpdatedAt">
+                <i class="ri-history-line"></i>
+                {{ 'DASHBOARD_ANALYTICS.SYNCED' | translate }}: {{ lastUpdatedAt | date:'shortTime' }}
+            </div>
+            <button class="btn-refresh" (click)="refresh()" [disabled]="isRefreshing">
+                <i class="ri-refresh-line" [class.spinning]="isRefreshing"></i>
+                <span>{{ 'DASHBOARD_ANALYTICS.REFRESH' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+        <div class="loader-pulse"></div>
+        <p>{{ 'DASHBOARD_ANALYTICS.LOADING' | translate }}</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="stats-grid" *ngIf="!isLoading && summary">
+        <div class="stat-card revenue-glow">
+            <div class="card-icon"><i class="ri-money-dollar-circle-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_ANALYTICS.REVENUE_TODAY' | translate }}</span>
+                <span class="card-value">${{ summary.todayRevenue | number:'1.2-2' }}</span>
+                <span class="card-meta">{{ 'DASHBOARD_ANALYTICS.LIVE_EARNINGS' | translate }}</span>
+            </div>
+        </div>
+
+        <div class="stat-card gold-glow">
+            <div class="card-icon"><i class="ri-calendar-check-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_ANALYTICS.REVENUE_MONTHLY' | translate }}</span>
+                <span class="card-value">${{ summary.monthRevenue | number:'1.2-2' }}</span>
+                <span class="card-meta">{{ 'DASHBOARD_ANALYTICS.CURRENT_MONTH' | translate }}</span>
+            </div>
+        </div>
+
+        <div class="stat-card info-glow">
+            <div class="card-icon"><i class="ri-shopping-bag-3-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_ANALYTICS.AVG_ORDER_VALUE' | translate }}</span>
+                <span class="card-value">${{ summary.averageOrderValue | number:'1.2-2' }}</span>
+                <span class="card-meta">{{ 'DASHBOARD_ANALYTICS.TOTAL_ORDERS' | translate:{value: summary.totalOrders}
+                    }}</span>
+            </div>
+        </div>
+
+        <div class="stat-card success-glow">
+            <div class="card-icon"><i class="ri-user-add-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_ANALYTICS.TOTAL_CUSTOMERS' | translate }}</span>
+                <span class="card-value">{{ summary.totalCustomers | number }}</span>
+                <span class="card-meta">{{ 'DASHBOARD_ANALYTICS.REGISTERED_ACCOUNTS' | translate }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rates Row -->
+    <div class="rates-grid" *ngIf="!isLoading && summary">
+        <div class="rate-card">
+            <div class="rate-header">
+                <span class="rate-label">{{ 'DASHBOARD_ANALYTICS.CONVERSION_RATE' | translate }}</span>
+                <span class="rate-value" [class]="getRiskClass(100 - summary.conversionRate)">
+                    {{ summary.conversionRate | number:'1.1-1' }}%
+                </span>
+            </div>
+            <div class="rate-bar">
+                <div class="rate-fill" [class]="getRiskClass(100 - summary.conversionRate)"
+                    [style.width.%]="summary.conversionRate"></div>
+            </div>
+        </div>
+
+        <div class="rate-card">
+            <div class="rate-header">
+                <span class="rate-label">{{ 'DASHBOARD_ANALYTICS.CART_ABANDONMENT' | translate }}</span>
+                <span class="rate-value" [class]="getRiskClass(summary.cartAbandonmentRate)">
+                    {{ summary.cartAbandonmentRate | number:'1.1-1' }}%
+                </span>
+            </div>
+            <div class="rate-bar">
+                <div class="rate-fill" [class]="getRiskClass(summary.cartAbandonmentRate)"
+                    [style.width.%]="summary.cartAbandonmentRate"></div>
+            </div>
+        </div>
+
+        <div class="rate-card">
+            <div class="rate-header">
+                <span class="rate-label">{{ 'DASHBOARD_ANALYTICS.PAYMENT_FAILURES' | translate }}</span>
+                <span class="rate-value" [class]="getRiskClass(summary.paymentFailureRate)">
+                    {{ summary.paymentFailureRate | number:'1.1-1' }}%
+                </span>
+            </div>
+            <div class="rate-bar">
+                <div class="rate-fill" [class]="getRiskClass(summary.paymentFailureRate)"
+                    [style.width.%]="summary.paymentFailureRate"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Insights Grid -->
+    <div class="insights-grid" *ngIf="!isLoading">
+
+        <!-- Revenue Timeline -->
+        <div class="insight-panel glass-panel wide-panel" *ngIf="revenue">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-line-chart-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.REVENUE_TIMELINE' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.REVENUE_TIMELINE_SUB' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="bar-chart" *ngIf="revenue.timeline.length > 0">
+                    <div class="bar-group" *ngFor="let day of revenue.timeline">
+                        <div class="bar" [style.height.%]="getBarHeight(day.revenue, maxRevenue)"
+                            [title]="day.date + ': $' + (day.revenue | number:'1.2-2')">
+                        </div>
+                        <span class="bar-label">{{ day.date | date:'d' }}</span>
+                    </div>
+                </div>
+                <div class="empty-state" *ngIf="revenue.timeline.length === 0">
+                    <i class="ri-bar-chart-box-line"></i>
+                    <p>{{ 'DASHBOARD_ANALYTICS.NO_REVENUE_DATA' | translate }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversion Funnel -->
+        <div class="insight-panel glass-panel" *ngIf="conversion">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-filter-3-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.CONVERSION_FUNNEL' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.USER_JOURNEY' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="funnel">
+                    <div class="funnel-step" *ngFor="let i of [0,1,2,3]">
+                        <div class="funnel-bar-wrap">
+                            <div class="funnel-bar" [style.width.%]="getFunnelWidth(i)"></div>
+                        </div>
+                        <div class="funnel-info">
+                            <span class="funnel-label">{{ getFunnelLabel(i) | translate }}</span>
+                            <span class="funnel-count">{{ getFunnelValue(i) | number }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Selling Products -->
+        <div class="insight-panel glass-panel" *ngIf="topProducts">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-trophy-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.TOP_SELLING' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.BEST_PERFORMING' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="product-list" *ngIf="topProducts.topSelling.length > 0">
+                    <div class="product-row" *ngFor="let p of topProducts.topSelling; let i = index">
+                        <span class="rank">#{{ i + 1 }}</span>
+                        <span class="product-name">{{ p.productName }}</span>
+                        <span class="product-stat">{{ 'DASHBOARD_ANALYTICS.QUANTITY_SOLD' | translate:{value:
+                            p.quantity} }}</span>
+                        <span class="product-revenue">${{ p.revenue | number:'1.2-2' }}</span>
+                    </div>
+                </div>
+                <div class="empty-state" *ngIf="topProducts.topSelling.length === 0">
+                    <i class="ri-inbox-line"></i>
+                    <p>{{ 'DASHBOARD_ANALYTICS.NO_SALES_DATA' | translate }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue by Category -->
+        <div class="insight-panel glass-panel wide-panel" *ngIf="categoryPerformance.length > 0">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-pie-chart-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.REVENUE_BY_CATEGORY' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.CATEGORY_PERFORMANCE' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="category-grid">
+                    <div class="category-card" *ngFor="let cat of categoryPerformance">
+                        <div class="cat-header">
+                            <span class="cat-name">{{ cat.categoryName }}</span>
+                            <div class="cat-growth" [class.positive]="cat.growthPercentage >= 0"
+                                [class.negative]="cat.growthPercentage < 0">
+                                <i
+                                    [class]="cat.growthPercentage >= 0 ? 'ri-arrow-right-up-line' : 'ri-arrow-right-down-line'"></i>
+                                {{ cat.growthPercentage | number:'1.1-1' }}%
+                            </div>
+                        </div>
+                        <div class="cat-value">${{ cat.currentRevenue | number:'1.2-2' }}</div>
+
+                        <div class="cat-sparkline">
+                            <div class="spark-bar" *ngFor="let t of cat.trend"
+                                [style.height.%]="getBarHeight(t.revenue, getTrendMax(cat.trend))"
+                                [title]="t.date + ': $' + (t.revenue | number:'1.0-0')">
+                            </div>
+                        </div>
+
+                        <div class="cat-stats">
+                            <div class="cat-stat">
+                                <span class="label">{{ 'DASHBOARD_ANALYTICS.ITEMS_SOLD' | translate }}</span>
+                                <span class="val">{{ cat.itemsSold | number }}</span>
+                            </div>
+                            <div class="cat-stat">
+                                <span class="label">{{ 'DASHBOARD_ANALYTICS.UNIQUE_CUSTOMERS' | translate }}</span>
+                                <span class="val">{{ cat.uniqueCustomers | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Forecast -->
+        <div class="insight-panel glass-panel wide-panel">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box ai-icon"><i class="ri-robot-2-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.FORECAST_TITLE' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.FORECAST_SUB' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="forecast-chart" *ngIf="forecast.length > 0">
+                    <div class="forecast-bar-group" *ngFor="let f of forecast">
+                        <div class="forecast-range" [style.bottom.%]="getBarHeight(f.lowerBound, maxForecast)"
+                            [style.height.%]="getBarHeight(f.upperBound - f.lowerBound, maxForecast)">
+                        </div>
+                        <div class="forecast-dot" [style.bottom.%]="getBarHeight(f.predictedRevenue, maxForecast)"
+                            [title]="f.date + ': $' + (f.predictedRevenue | number:'1.0-0')">
+                        </div>
+                        <span class="bar-label">{{ f.date | date:'d' }}</span>
+                    </div>
+                </div>
+                <div class="empty-state" *ngIf="forecast.length === 0">
+                    <i class="ri-pulse-line"></i>
+                    <p>{{ 'DASHBOARD_ANALYTICS.NO_FORECAST_DATA' | translate }}</p>
+                </div>
+                <div class="forecast-legend" *ngIf="forecast.length > 0">
+                    <span><i class="dot predicted"></i> {{ 'DASHBOARD_ANALYTICS.PREDICTED' | translate }}</span>
+                    <span><i class="dot range"></i> {{ 'DASHBOARD_ANALYTICS.CONFIDENCE_RANGE' | translate }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Segments Table -->
+        <div class="insight-panel glass-panel" *ngIf="segments.length > 0">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-group-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.SEGMENTS_TITLE' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.SEGMENTS_SUB' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="segment-list">
+                    <div class="segment-row" *ngFor="let s of segments">
+                        <span class="segment-name">{{ s.segment }} ({{ s.percentage }}%)</span>
+                        <span class="segment-count">{{ s.count | number }} {{ 'DASHBOARD_USERS.ROLE_USER' | translate }}</span>
+                        <span class="segment-spent">${{ s.averageSpent | number:'1.2-2' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sentiment Distribution -->
+        <div class="insight-panel glass-panel" *ngIf="sentiment.length > 0">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-emotion-happy-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.SENTIMENT_TITLE' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.SENTIMENT_SUB' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="sentiment-bars">
+                    <div class="sentiment-bar-group" *ngFor="let s of sentiment">
+                        <div class="s-header">
+                            <span class="s-label">{{ s.label }}</span>
+                            <span class="s-pct">{{ s.percentage }}%</span>
+                        </div>
+                        <div class="s-track">
+                            <div class="s-fill" [style.width.%]="s.percentage"
+                                 [class.positive]="s.label === 'Positive'"
+                                 [class.neutral]="s.label === 'Neutral'"
+                                 [class.negative]="s.label === 'Negative'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sync Logs -->
+        <div class="insight-panel glass-panel wide-panel" *ngIf="syncLogs.length > 0">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box ai-icon"><i class="ri-history-line"></i></div>
+                    <div class="title-content">
+                        <h3>{{ 'DASHBOARD_ANALYTICS.RECENT_LOGS' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_ANALYTICS.RECENT_LOGS_SUB' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <table class="logs-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_JOB' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_START' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_ROWS' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_STATUS' | translate }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let log of syncLogs" [class.failed]="log.status === 'Failed'">
+                            <td class="log-name">{{ log.jobName }}</td>
+                            <td class="log-time">{{ log.startTime | date:'shortDate' }} {{ log.startTime | date:'shortTime' }}</td>
+                            <td class="log-rows">{{ log.rowsAffected | number }}</td>
+                            <td class="log-status">
+                                <span class="status-badge" [ngClass]="log.status.toLowerCase()">{{ log.status }}</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

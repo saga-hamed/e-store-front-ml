@@ -1,0 +1,427 @@
+<div class="catalog-page" [class.is-loading]="isLoading()">
+<br>
+<br>
+    <!-- Page background decoration (Disabled for cleaner look) -->
+    <!-- <div class="page-deco deco-1"></div>
+    <div class="page-deco deco-2"></div> -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         DYNAMIC HERO SLIDER (PREMIUM ENTRANCE)
+    ══════════════════════════════════════════════════════════ -->
+    <header class="catalog-header-section" [class.has-hero]="heroSlides().length > 0">
+        <!-- Breadcrumbs (Always Visible) -->
+        <nav class="breadcrumb-nav">
+            <div class="container-fluid">
+                <a routerLink="/">
+                    <i class="ri-home-4-line"></i>
+                    {{ 'NAV.HOME' | translate }}
+                </a>
+                <i class="ri-arrow-right-s-line separator" *ngIf="!langService.isRtl()"></i>
+                <i class="ri-arrow-left-s-line separator" *ngIf="langService.isRtl()"></i>
+                <span class="active">{{ 'CATALOG.COLLECTIONS' | translate }}</span>
+            </div>
+        </nav>
+
+        <div class="catalog-hero" *ngIf="heroSlides().length > 0">
+            <div class="hero-slider-container">
+                <div class="hero-slide" *ngFor="let slide of heroSlides(); let i = index" 
+                     [class.active]="activeSlide() === i">
+                    
+                    <div class="slide-bg-overlay"></div>
+                    
+                    <div class="hero-inner">
+                        <div class="slide-info">
+                            <div class="slide-tag">{{ 'CATALOG.MODERN_HERITAGE' | translate }}</div>
+                            <h1 class="slide-title">
+                                {{ slide.name }}
+                                <span>{{ 'CATALOG.TIMELESS_DESIGN' | translate }}</span>
+                            </h1>
+                            <p class="slide-subtitle">{{ slide.description || ('CATALOG.CATALOG_SUB' | translate) }}</p>
+                            
+                            <div class="slide-actions">
+                                <a [routerLink]="['/catalog']" [queryParams]="{category: slide.slug}" class="btn-explore">
+                                    {{ 'CATALOG.EXPLORE_NOW' | translate }}
+                                    <i class="ri-arrow-right-up-line"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="slide-visual">
+                            <div class="img-wrap">
+                                <img [src]="slide.imageUrl | url" [alt]="slide.name">
+                            </div>
+                            <div class="visual-deco"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slider Controls -->
+                <div class="slider-nav" *ngIf="heroSlides().length > 1">
+                    <button (click)="prevHeroSlide()" class="btn-prev"><i class="ri-arrow-left-s-line"></i></button>
+                    <button (click)="nextHeroSlide()" class="btn-next"><i class="ri-arrow-right-s-line"></i></button>
+                </div>
+
+                <div class="slider-dots" *ngIf="heroSlides().length > 1">
+                    <span class="dot" *ngFor="let s of heroSlides(); let i = index" 
+                          [class.active]="activeSlide() === i" (click)="goToSlide(i)"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════
+         PREMIUM FILTER TOOLBAR
+    ══════════════════════════════════════════════════════════ -->
+    <div class="catalog-toolbar-wrapper" [class.is-sticky]="isSticky()">
+        <div class="category-tabs-container">
+            <div class="category-tabs-inner">
+                <button class="nav-arrow left" (click)="scrollTabs(-1)"><i class="ri-arrow-left-s-line"></i></button>
+                <div class="tabs-scroll" #tabsScroll>
+                    <button class="tab-item" 
+                            [class.active]="activeCategory() === 'all'"
+                            (click)="setCategory('all')">
+                        <div class="tab-icon-wrap">
+                            <i class="ri-apps-2-line"></i>
+                        </div>
+                        <span>{{ 'CATALOG.ALL_CLASSES' | translate }}</span>
+                    </button>
+                    <button class="tab-item" 
+                            *ngFor="let cat of catalogSections()" 
+                            [class.active]="activeCategory() === cat.slug"
+                            (click)="setCategory(cat.slug)">
+                        <div class="tab-icon-wrap">
+                            <img [src]="cat.imageUrl | url" *ngIf="cat.imageUrl">
+                            <i class="ri-folder-line" *ngIf="!cat.imageUrl"></i>
+                        </div>
+                        <span>{{ cat.name }}</span>
+                    </button>
+                </div>
+                <button class="nav-arrow right" (click)="scrollTabs(1)"><i class="ri-arrow-right-s-line"></i></button>
+            </div>
+        </div>
+
+        <div class="catalog-toolbar-inner">
+            <!-- Search Part -->
+            <div class="toolbar-search">
+                <i class="ri-search-2-line search-icon"></i>
+                <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)"
+                    [placeholder]="'CATALOG.SEARCH_PLACEHOLDER' | translate">
+            </div>
+
+            <!-- Filters Part -->
+            <div class="toolbar-actions">
+                <!-- Price -->
+                <div class="toolbar-dropdown" [class.is-open]="activeDropdown() === 'price'">
+                    <div class="dropdown-trigger" (click)="toggleDropdown('price', $event)">
+                        <i class="ri-hand-coin-line"></i>
+                        <span>{{ (minPrice() || maxPrice()) ? ('CATALOG.BUDGET_SET' | translate) : ('CATALOG.ANY_BUDGET' | translate) }}</span>
+                        <i class="ri-arrow-down-s-line arrow"></i>
+                    </div>
+                    <div class="dropdown-menu wide">
+                        <div class="price-presets">
+                            <button (click)="setPriceRange(null, 5000)">{{ 'CATALOG.UNDER_5K' | translate }}</button>
+                            <button (click)="setPriceRange(5000, 15000)">{{ 'CATALOG.PRICE_5K_15K' | translate }}</button>
+                            <button (click)="setPriceRange(15000, null)">{{ 'CATALOG.OVER_15K' | translate }}</button>
+                        </div>
+                        <div class="price-inputs">
+                            <input type="number" [ngModel]="minPrice()" (ngModelChange)="minPrice.set($event)"
+                                [placeholder]="'CATALOG.MIN' | translate">
+                            <span class="sep">{{ 'CATALOG.TO' | translate }}</span>
+                            <input type="number" [ngModel]="maxPrice()" (ngModelChange)="maxPrice.set($event)"
+                                [placeholder]="'CATALOG.MAX' | translate">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sort -->
+                <div class="toolbar-dropdown" [class.is-open]="activeDropdown() === 'sort'">
+                    <div class="dropdown-trigger" (click)="toggleDropdown('sort', $event)">
+                        <i class="ri-sort-desc"></i>
+                        <span>{{ 'CATALOG.SORT' | translate }}</span>
+                        <i class="ri-arrow-down-s-line arrow"></i>
+                    </div>
+                    <div class="dropdown-menu">
+                        <div class="menu-item" (click)="sortBy.set('featured'); activeDropdown.set(null)"
+                            [class.active]="sortBy() === 'featured'">
+                            {{ 'CATALOG.SORT_DEFAULT' | translate }}</div>
+                        <div class="menu-item" (click)="sortBy.set('price-asc'); activeDropdown.set(null)"
+                            [class.active]="sortBy() === 'price-asc'">
+                            {{ 'CATALOG.SORT_PRICE_ASC' | translate }}</div>
+                        <div class="menu-item" (click)="sortBy.set('price-desc'); activeDropdown.set(null)"
+                            [class.active]="sortBy() === 'price-desc'">
+                            {{ 'CATALOG.SORT_PRICE_DESC' | translate }}</div>
+                        <div class="menu-item" (click)="sortBy.set('rating-desc'); activeDropdown.set(null)"
+                            [class.active]="sortBy() === 'rating-desc'">
+                            {{ 'CATALOG.SORT_RATING' | translate }}</div>
+                    </div>
+                </div>
+
+                <!-- Status Toggles (Refine) -->
+                <div class="toolbar-dropdown" [class.is-open]="activeDropdown() === 'status'">
+                    <div class="dropdown-trigger" (click)="toggleDropdown('status', $event)">
+                        <i class="ri-equalizer-line"></i>
+                        <span>{{ 'CATALOG.REFINE' | translate }}</span>
+                        <i class="ri-arrow-down-s-line arrow"></i>
+                    </div>
+                    <div class="dropdown-menu wide">
+                        <label class="filter-toggle-option" (click)="$event.stopPropagation()">
+                            <input type="checkbox" [ngModel]="onlyInStock()" (ngModelChange)="onlyInStock.set($event)">
+                            <span class="toggle-box"></span>
+                            <span>{{ 'CATALOG.IN_STOCK_ONLY' | translate }}</span>
+                        </label>
+                        <label class="filter-toggle-option" (click)="$event.stopPropagation()">
+                            <input type="checkbox" [ngModel]="onlyOnSale()" (ngModelChange)="onlyOnSale.set($event)">
+                            <span class="toggle-box"></span>
+                            <span>{{ 'CATALOG.ON_SALE' | translate }}</span>
+                        </label>
+                        <label class="filter-toggle-option" (click)="$event.stopPropagation()">
+                            <input type="checkbox" [ngModel]="onlyFeatured()" (ngModelChange)="onlyFeatured.set($event)">
+                            <span class="toggle-box"></span>
+                            <span>{{ 'CATALOG.FEATURED_ITEMS' | translate }}</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         CONTENT AREA
+    ══════════════════════════════════════════════════════════ -->
+    <main class="catalog-main" id="catalog-content">
+        <!-- Global Loader -->
+        <app-loader [show]="isLoading()"></app-loader>
+
+        <ng-container *ngIf="!isLoading()">
+            <div class="catalog-container-full">
+                <!-- Products Area -->
+                <div class="catalog-results-area">
+                    <!-- Active Filter Chips -->
+                    <div class="active-filters"
+                        *ngIf="searchQuery() || activeCategory() !== 'all' || minPrice() || maxPrice() || minRating() > 0 || onlyInStock() || onlyOnSale() || onlyFeatured()">
+                        <div class="filter-chip search" *ngIf="searchQuery()">
+                            <i class="ri-search-line"></i> {{ searchQuery() }}
+                            <button (click)="removeFilter('search')"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="filter-chip category" *ngIf="activeCategory() !== 'all'">
+                            <i class="ri-folder-line"></i> {{ getActiveCategoryName() }}
+                            <button (click)="removeFilter('category')"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="filter-chip price" *ngIf="minPrice() || maxPrice()">
+                            <i class="ri-price-tag-3-line"></i> {{ minPrice() || 0 }} - {{ maxPrice() || '∞' }}
+                            <button (click)="removeFilter('price')"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="filter-chip rating" *ngIf="minRating() > 0">
+                            <i class="ri-star-line"></i> {{ minRating() }}+ {{ 'CATALOG.STARS' | translate }}
+                            <button (click)="removeFilter('rating')"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="filter-chip stock" *ngIf="onlyInStock()">
+                            <i class="ri-checkbox-circle-line"></i> {{ 'CATALOG.IN_STOCK_ONLY' | translate }}
+                            <button (click)="removeFilter('stock')"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="filter-chip sale" *ngIf="onlyOnSale()">
+                            <i class="ri-percent-line"></i> {{ 'CATALOG.ON_SALE' | translate }}
+                            <button (click)="removeFilter('sale')"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="filter-chip featured" *ngIf="onlyFeatured()">
+                            <i class="ri-bookmark-line"></i> {{ 'CATALOG.FEATURED_ITEMS' | translate }}
+                            <button (click)="removeFilter('featured')"><i class="ri-close-line"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- RESULTS DISPLAY -->
+                    <div class="catalog-results-content">
+                        <!-- Unified Flat Grid: Show all filtered products as a professional grid -->
+                        <div class="unified-products-grid">
+                            <app-product-card *ngFor="let p of allFilteredProducts(); trackBy: trackById"
+                                [product]="p" [categoryName]="p.sectionCatName" (click)="openQuickView($event, p)">
+                            </app-product-card>
+                        </div>
+                    </div>
+
+                    <!-- Flip Book Section (Featured) - MOVED TO BOTTOM -->
+                    <section class="book-section" *ngIf="bookSpreads.length > 0">
+                        <div class="book-container" #bookContainer>
+                            <div class="book-shell" [class.flipping]="isFlipping()"
+                                [class.flip-next]="flipDir() === 'next'" [class.flip-prev]="flipDir() === 'prev'">
+
+                                <!-- (Keep original Flip Logic here, just moved down) -->
+                                <!-- Front Cover -->
+                                <div class="book-cover front" *ngIf="isCoverVisible()">
+                                    <div class="cover-content">
+                                        <div class="cover-eyebrow">{{ 'CATALOG.BOOK_EYEBROW' | translate }}</div>
+                                        <h2 class="cover-title">{{ 'CATALOG.BOOK_TITLE' | translate }}</h2>
+                                        <div class="cover-year">{{ catalogSections().length }} {{ 'CATALOG.CATEGORIES' | translate }}
+                                        </div>
+                                        <div class="cover-divider"></div>
+                                        <p class="cover-desc">{{ 'CATALOG.BOOK_DESC' | translate }}</p>
+                                        <button class="open-book-btn" (click)="nextSpread()">
+                                            {{ 'CATALOG.EXPLORE_COLLECTION' | translate }} <i class="ri-arrow-right-line"></i>
+                                        </button>
+                                    </div>
+                                    <div class="cover-gold-strip"></div>
+                                </div>
+
+                                <!-- Inner Pages -->
+                                <div class="book-pages" *ngIf="!isCoverVisible()">
+                                    <!-- Left Page -->
+                                    <div class="page-side page-left">
+                                        <div class="page-content" *ngIf="currentBookSpread">
+                                            <div class="page-header">
+                                                <span class="page-num">{{ currentBookSpread.leftLabel }}</span>
+                                                <span class="page-tag">{{ 'CATALOG.LOOKBOOK' | translate }}</span>
+                                            </div>
+                                            <div class="products-mini-grid">
+                                                <div class="item-card"
+                                                    *ngFor="let p of currentBookSpread.left; trackBy: trackById"
+                                                    (click)="openQuickView($event, p)">
+                                                    <div class="item-img-wrap"><img [src]="p.imageUrl | url"
+                                                            [alt]="p.name">
+                                                        <div class="item-overlay"><i class="ri-eye-line"></i></div>
+                                                    </div>
+                                                    <div class="item-info">
+                                                        <h4>{{ p.name }}</h4>
+                                                        <div class="item-price">{{ p.minPrice | number:'1.0-0' }} {{ 'COMMON.EGP' | translate }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Right Page -->
+                                    <div class="page-side page-right">
+                                        <div class="page-content" *ngIf="currentBookSpread">
+                                            <div class="page-header">
+                                                <span class="page-tag">{{ 'CATALOG.SEASONAL_SPECIAL' | translate }}</span>
+                                                <span class="page-num">{{ currentBookSpread.rightLabel }}</span>
+                                            </div>
+                                            <div class="products-mini-grid">
+                                                <div class="item-card"
+                                                    *ngFor="let p of currentBookSpread.right; trackBy: trackById"
+                                                    (click)="openQuickView($event, p)">
+                                                    <div class="item-img-wrap"><img [src]="p.imageUrl | url"
+                                                            [alt]="p.name">
+                                                        <div class="item-overlay"><i class="ri-eye-line"></i></div>
+                                                    </div>
+                                                    <div class="item-info">
+                                                        <h4>{{ p.name }}</h4>
+                                                        <div class="item-price">{{ p.minPrice | number:'1.0-0' }} {{ 'COMMON.EGP' | translate }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Flipping Page -->
+                                    <div class="flipping-page">
+                                        <div class="flipping-front"></div>
+                                        <div class="flipping-back"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Navigation -->
+                                <div class="book-nav">
+                                    <button class="book-prev" (click)="prevSpread()"
+                                        [disabled]="currentSpread() === 0"><i class="ri-arrow-left-line"></i></button>
+                                    <button class="book-next" (click)="nextSpread()"
+                                        [disabled]="currentSpread() >= bookSpreads.length"><i
+                                            class="ri-arrow-right-line"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- No Results -->
+                    <div class="no-results" *ngIf="filteredSections().length === 0">
+                        <i class="ri-search-eye-line no-results-icon"></i>
+                        <h3>{{ 'CATALOG.NO_PIECES_FOUND' | translate }}</h3>
+                        <p>{{ 'CATALOG.NO_PRODUCTS_MATCH' | translate: { value: searchQuery() } }}</p>
+                        <button class="btn-clear" (click)="clearAllFilters()">{{ 'CATALOG.CLEAR_ALL' | translate }}</button>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+    </main>
+
+
+
+    <!-- Mobile Floating Filter Trigger -->
+    <button class="floating-filter-btn" (click)="toggleFilters()" *ngIf="!isLoading()">
+        <span class="pulse-ring"></span>
+        <i class="ri-filter-3-line"></i>
+        <span>{{ 'CATALOG.FILTERS' | translate }}</span>
+    </button>
+
+    <!-- Mobile Filter Drawer (Premium UX) -->
+    <div class="mobile-filter-drawer" [class.active]="showFilters()">
+        <div class="drawer-backdrop" (click)="toggleFilters()"></div>
+        <div class="drawer-panel animate-slide-up">
+            <div class="drawer-header">
+                <div class="handler"></div>
+                <h3>{{ 'CATALOG.FILTERS' | translate }}</h3>
+                <button class="close-btn" (click)="toggleFilters()"><i class="ri-close-line"></i></button>
+            </div>
+            
+            <div class="drawer-body">
+                <!-- Sorting Section -->
+                <div class="filter-section">
+                    <label class="section-label">{{ 'CATALOG.SORT' | translate }}</label>
+                    <div class="pills-grid">
+                        <button class="pill-item" (click)="sortBy.set('featured')" [class.active]="sortBy() === 'featured'">{{ 'CATALOG.SORT_DEFAULT' | translate }}</button>
+                        <button class="pill-item" (click)="sortBy.set('price-asc')" [class.active]="sortBy() === 'price-asc'">{{ 'CATALOG.SORT_PRICE_ASC' | translate }}</button>
+                        <button class="pill-item" (click)="sortBy.set('price-desc')" [class.active]="sortBy() === 'price-desc'">{{ 'CATALOG.SORT_PRICE_DESC' | translate }}</button>
+                        <button class="pill-item" (click)="sortBy.set('rating-desc')" [class.active]="sortBy() === 'rating-desc'">{{ 'CATALOG.SORT_RATING' | translate }}</button>
+                    </div>
+                </div>
+
+                <!-- Price Range Section -->
+                <div class="filter-section">
+                    <label class="section-label">{{ 'CATALOG.PRICE_RANGE' | translate }}</label>
+                    <div class="price-pills">
+                        <button class="pill-item" (click)="setPriceRange(null, 5000)">{{ 'CATALOG.UNDER_5K' | translate }}</button>
+                        <button class="pill-item" (click)="setPriceRange(5000, 15000)">{{ 'CATALOG.PRICE_5K_15K' | translate }}</button>
+                        <button class="pill-item" (click)="setPriceRange(15000, null)">{{ 'CATALOG.OVER_15K' | translate }}</button>
+                    </div>
+                    <div class="custom-price-inputs">
+                        <input type="number" [ngModel]="minPrice()" (ngModelChange)="minPrice.set($event)" [placeholder]="'CATALOG.MIN' | translate">
+                        <div class="price-sep"></div>
+                        <input type="number" [ngModel]="maxPrice()" (ngModelChange)="maxPrice.set($event)" [placeholder]="'CATALOG.MAX' | translate">
+                    </div>
+                </div>
+
+                <!-- Refine Options -->
+                <div class="filter-section">
+                    <label class="section-label">{{ 'CATALOG.REFINE' | translate }}</label>
+                    <div class="toggle-list">
+                        <label class="toggle-item">
+                            <span>{{ 'CATALOG.IN_STOCK_ONLY' | translate }}</span>
+                            <div class="ios-switch">
+                                <input type="checkbox" [ngModel]="onlyInStock()" (ngModelChange)="onlyInStock.set($event)">
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                        <label class="toggle-item">
+                            <span>{{ 'CATALOG.ON_SALE' | translate }}</span>
+                            <div class="ios-switch">
+                                <input type="checkbox" [ngModel]="onlyOnSale()" (ngModelChange)="onlyOnSale.set($event)">
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                        <label class="toggle-item">
+                            <span>{{ 'CATALOG.FEATURED_ITEMS' | translate }}</span>
+                            <div class="ios-switch">
+                                <input type="checkbox" [ngModel]="onlyFeatured()" (ngModelChange)="onlyFeatured.set($event)">
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="drawer-footer">
+                <button class="btn-secondary" (click)="clearAllFilters()">{{ 'CATALOG.CLEAR_ALL' | translate }}</button>
+                <button class="btn-primary" (click)="toggleFilters()">{{ 'CATALOG.VIEW_RESULTS' | translate }} ({{ allFilteredProducts().length }})</button>
+            </div>
+        </div>
+    </div>
+</div>

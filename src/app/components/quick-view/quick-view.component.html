@@ -1,0 +1,95 @@
+<div class="qv-overlay" *ngIf="qvService.isOpen()" (click)="close()">
+    <div class="qv-modal" (click)="$event.stopPropagation()" [@modalAnim]>
+        <button class="close-btn" (click)="close()" aria-label="Close">
+            <i class="ri-close-line"></i>
+        </button>
+
+        <div class="qv-loader-box" *ngIf="qvService.isLoading()">
+            <div class="premium-spinner"></div>
+            <p>{{ 'PRODUCT_CARD.LOADING_DETAILS' | translate }}</p>
+        </div>
+
+        <div class="qv-content-grid" *ngIf="!qvService.isLoading() && qvService.product() as prod">
+            <!-- Image Gallery Section -->
+            <div class="gallery-side">
+                <div class="main-stage">
+                    <img [src]="qvService.activeImage() | url" [alt]="prod.name">
+                </div>
+                <div class="thumb-strip" *ngIf="prod.imagesList && prod.imagesList.length > 1">
+                    <div class="thumb-card" 
+                         *ngFor="let img of prod.imagesList" 
+                         [class.active]="qvService.activeImage() === img"
+                         (click)="qvService.activeImage.set(img)">
+                        <img [src]="img | url">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Side Section -->
+            <div class="info-side">
+                <div class="header-info">
+                    <span class="category-tag">{{ prod.categoryName }}</span>
+                    <h2 class="title">{{ prod.name }}</h2>
+                    <div class="meta-row">
+                        <div class="stars">
+                            <i class="ri-star-fill" *ngFor="let i of [1,2,3,4,5]" 
+                               [class.filled]="i <= (prod.averageRating || 0)"></i>
+                        </div>
+                        <span class="reviews-count">({{ prod.reviewCount }} {{ 'PRODUCT_CARD.REVIEWS' | translate }})</span>
+                        <div class="sep"></div>
+                        <span class="stock-status" [class.out]="prod.totalStock === 0">
+                            <i [class]="prod.totalStock > 0 ? 'ri-checkbox-circle-fill' : 'ri-error-warning-fill'"></i>
+                            {{ prod.totalStock > 0 ? ('PRODUCT.IN_STOCK' | translate) : ('PRODUCT.OUT_OF_STOCK' | translate) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div class="main-price">
+                        <span class="amount">
+                            {{ (qvService.selectedVariant() ? (qvService.selectedVariant().salePrice || qvService.selectedVariant().price) : prod.minPrice) | number:'1.2-2' }}
+                        </span>
+                        <span class="currency">{{ 'COMMON.EGP' | translate }}</span>
+                    </div>
+                    <div class="old-price" *ngIf="qvService.selectedVariant()?.salePrice || prod.discountPercentage">
+                        {{ (qvService.selectedVariant()?.salePrice ? qvService.selectedVariant()!.price : (prod.minPrice / (1 - (prod.discountPercentage || 0)/100))) | number:'1.2-2' }}
+                    </div>
+                </div>
+
+                <p class="summary">{{ prod.summary }}</p>
+
+                <!-- Options/Variants Section -->
+                <div class="options-section" *ngIf="prod.variants && prod.variants.length > 0">
+                    <label>{{ 'PRODUCT_CARD.AVAILABLE_OPTIONS' | translate }}</label>
+                    <div class="variants-list">
+                        <div class="variant-item" 
+                             *ngFor="let v of prod.variants"
+                             [class.selected]="qvService.selectedVariant()?.id === v.id"
+                             (click)="qvService.selectedVariant.set(v)">
+                            <img [src]="v.imageUrl | url" *ngIf="v.imageUrl" class="v-preview">
+                            <span class="v-name">{{ v.name }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Actions Section -->
+                <div class="action-footer">
+                    <div class="quantity-box">
+                        <button (click)="quantity = (quantity > 1 ? quantity - 1 : 1)"><i class="ri-subtract-line"></i></button>
+                        <input type="number" [(ngModel)]="quantity" readonly>
+                        <button (click)="quantity = quantity + 1"><i class="ri-add-line"></i></button>
+                    </div>
+                    <button class="btn-add-total" (click)="addToCart()" [disabled]="prod.totalStock === 0">
+                        <i class="ri-shopping-bag-3-line"></i>
+                        {{ 'PRODUCT.ADD_TO_CART' | translate }}
+                    </button>
+                </div>
+
+                <a [routerLink]="['/product', prod.slug]" (click)="close()" class="view-full-btn">
+                    {{ 'PRODUCT_CARD.VIEW_FULL_DETAILS' | translate }}
+                    <i class="ri-arrow-right-line"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

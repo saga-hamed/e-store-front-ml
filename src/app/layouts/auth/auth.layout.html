@@ -1,0 +1,63 @@
+<div class="auth-page-wrapper" [class.rtl]="langService.isRtl()" [dir]="langService.isRtl() ? 'rtl' : 'ltr'">
+    
+    <!-- Background Decoration -->
+    <div class="auth-bg-deco">
+        <div class="glow-sphere s1"></div>
+        <div class="glow-sphere s2"></div>
+    </div>
+
+    <main class="auth-container">
+        <!-- The Central Card (Unified Design) -->
+        <div class="auth-central-card animate-slide-up">
+            
+            <!-- Glow Border -->
+            <div class="card-glow-border"></div>
+
+            <div class="card-inner">
+                <!-- 1. Form Side (Dynamic Content) -->
+                <div class="form-side">
+                    <div class="form-header">
+                        <a routerLink="/" class="back-link">
+                            <i class="ri-arrow-left-line"></i>
+                            <span>{{ 'CART.BACK_TO_HOME' | translate }}</span>
+                        </a>
+                    </div>
+                    
+                    <div class="form-outlet-wrap" [@routeAnimation]="prepareRoute(authOutlet)">
+                        <router-outlet #authOutlet="outlet"></router-outlet>
+                    </div>
+                </div>
+
+                <!-- 2. Welcome/Branding Side (Diagonal Split) -->
+                <div class="welcome-side desktop-only">
+                    <div class="welcome-bg">
+                        <div class="welcome-gradient"></div>
+                        <div class="welcome-diagonal"></div>
+                    </div>
+
+                    <div class="welcome-content" data-aos="fade-left">
+                        <div class="welcome-text-group" *ngIf="isLogin">
+                            <h1>{{ 'AUTH.WELCOME_BACK' | translate }}</h1>
+                            <p>{{ 'AUTH.LOGIN_SUBTITLE' | translate }}</p>
+                        </div>
+                        <div class="welcome-text-group" *ngIf="isRegister">
+                            <h1>{{ 'AUTH.JOIN_US' | translate }}</h1>
+                            <p>{{ 'AUTH.REGISTER_SUBTITLE' | translate }}</p>
+                        </div>
+                        <div class="welcome-text-group" *ngIf="isForgot">
+                            <h1>{{ 'AUTH.FORGOT_PASSWORD' | translate }}</h1>
+                            <p>{{ 'AUTH.FORGOT_SUBTITLE' | translate }}</p>
+                        </div>
+
+                        <div class="welcome-footer">
+                            <i class="ri-shield-flash-line"></i>
+                            <span>{{ 'AUTH.SECURE_ACCESS' | translate }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <app-scroll-to-top></app-scroll-to-top>
+</div>

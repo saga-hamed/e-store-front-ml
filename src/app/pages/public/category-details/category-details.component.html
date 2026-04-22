@@ -1,0 +1,97 @@
+<div class="category-page" *ngIf="!isLoading() && category() as cat">
+    <!-- Professional Centered Header -->
+    <header class="category-header">
+        <div class="header-bg"
+            [style.background-image]="(cat.imageUrl && cat.imageUrl !== 'string' && cat.imageUrl !== 'null') ? 'url(' + (cat.imageUrl | url) + ')' : null">
+        </div>
+        <div class="header-overlay"></div>
+
+        <div class="container">
+            <div class="header-content">
+                <nav class="breadcrumb luxe-fade-in">
+                    <a routerLink="/">{{ 'NAV.HOME' | translate }}</a>
+                    <span class="sep">/</span>
+                    <a routerLink="/catalog">{{ 'NAV.SHOP' | translate }}</a>
+                    <span class="sep">/</span>
+                    <span class="curr">{{ cat.name }}</span>
+                </nav>
+
+                <h1 class="cat-title luxe-slide-up">{{ cat.name }}</h1>
+                <p class="cat-desc luxe-fade-in" *ngIf="cat.description">{{ cat.description }}</p>
+
+                <div class="cat-stats luxe-fade-in">
+                    <div class="stat-item">
+                        <span class="val">{{ totalCount() }}</span>
+                        <span class="lbl">{{ 'CATEGORIES.ITEMS_IN_COLLECTION' | translate }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <section class="category-content">
+        <div class="container">
+            <!-- Filter/Sort Bar -->
+            <div class="controls-bar">
+                <div class="left">
+                    <h3>{{ 'CATEGORIES.CURATED_SELECTION' | translate }}</h3>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid" *ngIf="products().length > 0">
+                <app-product-card *ngFor="let p of products(); trackBy: trackById" [product]="p"
+                    [categoryName]="cat.name">
+                </app-product-card>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state luxe-fade-in" *ngIf="products().length === 0">
+                <div class="empty-visual">
+                    <i class="ri-search-2-line"></i>
+                </div>
+                <h2>{{ 'CATEGORIES.NO_ITEMS' | translate }}</h2>
+                <p>{{ 'CATEGORIES.NO_ITEMS_DESC' | translate }}</p>
+                <a routerLink="/catalog" class="btn-luxe">{{ 'CATEGORIES.BACK_TO_CATALOG' | translate }}</a>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-bar luxe-fade-in" *ngIf="totalPages() > 1">
+                <button class="pg-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">
+                    <i class="ri-arrow-left-s-line"></i>
+                </button>
+                <ng-container *ngFor="let p of pageNumbers(); trackBy: trackById">
+                    <button class="pg-btn" [class.active]="p === currentPage()" (click)="goToPage(p)">{{ p }}</button>
+                </ng-container>
+                <button class="pg-btn" [disabled]="currentPage() === totalPages()"
+                    (click)="goToPage(currentPage() + 1)">
+                    <i class="ri-arrow-right-s-line"></i>
+                </button>
+            </div>
+
+            <!-- Discover More Footer -->
+            <div class="discover-footer luxe-fade-in" *ngIf="products().length > 0">
+                <div class="divider"></div>
+                <p>{{ 'CATEGORIES.ENJOYING_COLLECTION' | translate }}</p>
+                <div class="actions">
+                    <a routerLink="/catalog" class="outline-btn">{{ 'CATEGORIES.VIEW_ALL_COLLECTIONS' | translate }}</a>
+                    <a routerLink="/" class="text-link">{{ 'CATEGORIES.RETURN_HOME' | translate }}</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Loader -->
+<app-loader [show]="isLoading()"></app-loader>
+
+<!-- Error Template -->
+<div class="luxe-error-screen" *ngIf="!isLoading() && (error() || !category())">
+    <div class="error-container">
+        <i class="ri-ghost-line"></i>
+        <h1>{{ 'CATEGORIES.NOT_ACCESSIBLE' | translate }}</h1>
+        <p>{{ 'CATEGORIES.NOT_ACCESSIBLE_DESC' | translate }}</p>
+        <a routerLink="/" class="btn-luxe">{{ 'CATEGORIES.RETURN_HOME' | translate }}</a>
+    </div>
+</div>

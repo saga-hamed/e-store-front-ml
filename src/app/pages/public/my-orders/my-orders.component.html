@@ -1,0 +1,153 @@
+<div class="my-orders-page">
+    <!-- Main Content -->
+    <div class="orders-wrapper" *ngIf="isAuthenticated">
+
+        <!-- Header: Elite Dashboard Style -->
+        <header class="orders-header">
+            <div class="header-main">
+                <div class="header-icon-box">
+                    <i class="ri-shopping-bag-3-fill"></i>
+                </div>
+                <div class="header-text">
+                    <h1>{{ 'ORDERS.TITLE' | translate }}</h1>
+                    <p>{{ 'ORDERS.SUBTITLE' | translate }}</p>
+                </div>
+            </div>
+            
+            <div class="header-stats" *ngIf="!loading() && totalRecords() > 0">
+                <div class="stat-pill">
+                    <span class="label">{{ 'COMMON.TOTAL' | translate }}</span>
+                    <span class="value">{{ totalRecords() }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Loading Skeleton: Premium Shimmer -->
+        <div class="skeleton-container" *ngIf="loading()">
+            <div class="skeleton-card" *ngFor="let i of [1,2,3]">
+                <div class="shimmer"></div>
+            </div>
+        </div>
+
+        <!-- Orders List: Timeline / Card Style -->
+        <div class="orders-timeline" *ngIf="!loading() && orders().length > 0">
+            <div class="order-entry" *ngFor="let order of orders()" [class.expanded]="expandedOrderId === order.id">
+                
+                <!-- The Modern Card -->
+                <div class="modern-order-card" (click)="toggleOrder(order.id)">
+                    <div class="card-left">
+                        <div class="order-id-pill">
+                            <span class="hash">#</span>{{ order.orderNumber }}
+                        </div>
+                        <div class="order-meta">
+                            <span class="date"><i class="ri-calendar-line"></i> {{ order.createdAt | date:'MMM d, y' }}</span>
+                            <span class="dot">·</span>
+                            <span class="time-ago">{{ getTimeAgo(order.createdAt) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-center">
+                        <div class="items-stack">
+                            <div class="stack-img" *ngFor="let item of order.items.slice(0, 3); let i = index" [style.z-index]="10 - i">
+                                <img [src]="resolveImageUrl(item.productImageUrl) || 'assets/placeholder-product.png'" [alt]="item.productName">
+                            </div>
+                            <div class="stack-more" *ngIf="order.items.length > 3">
+                                +{{ order.items.length - 3 }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-right">
+                        <div class="price-wrap">
+                            <span class="currency">{{ order.currency }}</span>
+                            <span class="amount">{{ order.totalAmount | number:'1.2-2' }}</span>
+                        </div>
+                        <div class="status-indicator" [style.--status-color]="getStatusColor(order.status)">
+                            <i [class]="getStatusIcon(order.status)"></i>
+                            <span>{{ getStatusLabel(order.status) | translate }}</span>
+                        </div>
+                        <div class="expand-arrow" [class.active]="expandedOrderId === order.id">
+                            <i class="ri-arrow-right-s-line"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed View -->
+                <div class="detailed-view" *ngIf="expandedOrderId === order.id">
+                    <div class="details-grid">
+                        <!-- Items List -->
+                        <div class="items-list-pro">
+                            <div class="pro-item" *ngFor="let item of order.items">
+                                <div class="item-img">
+                                    <img [src]="resolveImageUrl(item.productImageUrl) || 'assets/placeholder-product.png'" alt="">
+                                </div>
+                                <div class="item-info">
+                                    <a [routerLink]="['/product', item.productId]" class="name">{{ item.productName }}</a>
+                                    <div class="meta">
+                                        <span>{{ 'ORDERS.QTY' | translate }}: <b>{{ item.quantity }}</b></span>
+                                        <span class="sep">|</span>
+                                        <span>{{ order.currency }} {{ item.unitPrice | number:'1.2-2' }}</span>
+                                    </div>
+                                </div>
+                                <div class="item-price">
+                                    {{ order.currency }} {{ item.totalPrice | number:'1.2-2' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Timeline Tracking -->
+                        <div class="tracking-sidebar">
+                            <div class="tracking-title">{{ 'ORDERS.ORDER_STATUS_PROCESSING' | translate }}</div>
+                            <div class="status-msg" [style.color]="getStatusColor(order.status)">
+                                <i [class]="getStatusIcon(order.status)"></i>
+                                {{ getStatusDescription(order.status) | translate }}
+                            </div>
+                            
+                            <div class="action-bar-pro">
+                                <button class="btn-track" [routerLink]="['/track-order', order.orderNumber]">
+                                    <i class="ri-radar-line"></i> {{ 'NAV.TRACK_ORDER' | translate }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State: Luxury Curation -->
+        <div class="empty-luxury" *ngIf="!loading() && orders().length === 0">
+            <div class="icon-blob">
+                <i class="ri-shopping-basket-2-line"></i>
+            </div>
+            <h2>{{ 'ORDERS.NO_ORDERS' | translate }}</h2>
+            <p>{{ 'ORDERS.NO_ORDERS_DESC' | translate }}</p>
+            <a routerLink="/catalog" class="btn-explore">
+                <span>{{ 'ORDERS.START_SHOPPING' | translate }}</span>
+                <i class="ri-arrow-right-up-line"></i>
+            </a>
+        </div>
+
+        <!-- Pagination: Minimalist Pill -->
+        <footer class="pagination-glass" *ngIf="totalRecords() > pageSize">
+            <button class="nav-btn" [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">
+                <i class="ri-arrow-left-line"></i>
+            </button>
+            <div class="page-numbers">
+                <button *ngFor="let p of pages" [class.active]="p === currentPage" (click)="onPageChange(p)">{{ p }}</button>
+            </div>
+            <button class="nav-btn" [disabled]="currentPage >= totalPages" (click)="onPageChange(currentPage + 1)">
+                <i class="ri-arrow-right-line"></i>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Auth Prompt: Ultra Sleek Overlay -->
+    <div class="auth-sleek-overlay" *ngIf="!isAuthenticated && !loading()">
+        <div class="auth-card">
+            <div class="icon-badge"><i class="ri-shield-user-fill"></i></div>
+            <h2>{{ 'ORDERS.SIGN_IN_PROMPT' | translate }}</h2>
+            <p>{{ 'ORDERS.SIGN_IN_DESC' | translate }}</p>
+            <a routerLink="/auth/login" class="btn-auth-primary">{{ 'NAV.LOGIN' | translate }}</a>
+        </div>
+    </div>
+</div>

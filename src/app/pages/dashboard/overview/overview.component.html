@@ -1,0 +1,318 @@
+<div class="overview animate-fade-in">
+    <div class="overview-header">
+        <div class="title-block">
+            <h1>{{ 'DASHBOARD_OVERVIEW.TITLE' | translate }}</h1>
+            <p class="subtitle">{{ 'DASHBOARD_OVERVIEW.SUBTITLE' | translate }}</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="updated" *ngIf="lastUpdatedAt">
+                <i class="ri-history-line"></i>
+                {{ 'DASHBOARD_OVERVIEW.SYNCED' | translate }}: {{ lastUpdatedAt | date:'shortTime' }}
+            </div>
+            <button class="btn-refresh" (click)="refresh()" [disabled]="isRefreshing">
+                <i class="ri-refresh-line" [class.spinning]="isRefreshing"></i>
+                <span>{{ 'DASHBOARD_OVERVIEW.SYNC_DATA' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- KPIs Grid -->
+    <div class="stats-grid">
+        <div class="stat-card gold-glow">
+            <div class="card-icon"><i class="ri-user-star-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_OVERVIEW.TOTAL_USERS' | translate }}</span>
+                <span class="card-value">{{ stats.totalUsers | number }}</span>
+                <span class="card-meta">{{ 'DASHBOARD_OVERVIEW.GLOBAL_REACH' | translate }}</span>
+            </div>
+            <!-- ... bar chart code ... -->
+            <div class="card-graph">
+                <div class="mini-bar" style="height: 40%"></div>
+                <div class="mini-bar" style="height: 60%"></div>
+                <div class="mini-bar" style="height: 50%"></div>
+                <div class="mini-bar" style="height: 80%"></div>
+                <div class="mini-bar active" style="height: 95%"></div>
+            </div>
+        </div>
+
+        <div class="stat-card success-glow">
+            <div class="card-icon"><i class="ri-mail-check-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_OVERVIEW.VERIFIED_EMAILS' | translate }}</span>
+                <span class="card-value">{{ verifiedRate | number:'1.0-1' }}%</span>
+                <span class="card-meta">{{ stats.verifiedEmails }} {{ 'DASHBOARD_OVERVIEW.CONFIRMED_USERS' | translate }}</span>
+            </div>
+            <!-- ... progress ring code ... -->
+            <div class="progress-ring-custom">
+                <svg viewBox="0 0 36 36" class="circular-chart">
+                    <path class="circle-bg"
+                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle" [attr.stroke-dasharray]="verifiedRate + ', 100'"
+                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="stat-card info-glow">
+            <div class="card-icon"><i class="ri-shield-flash-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_OVERVIEW.ACTIVE_USERS' | translate }}</span>
+                <span class="card-value">{{ stats.activeUsers }}</span>
+                <span class="card-meta">{{ 'DASHBOARD_OVERVIEW.UNRESTRICTED_ACCESS' | translate }}</span>
+            </div>
+            <div class="activity-dots">
+                <span class="dot pulse"></span>
+                <span class="dot"></span>
+                <span class="dot pulse"></span>
+            </div>
+        </div>
+
+        <div class="stat-card danger-glow">
+            <div class="card-icon"><i class="ri-lock-password-line"></i></div>
+            <div class="card-info">
+                <span class="card-label">{{ 'DASHBOARD_OVERVIEW.LOCKED_ACCOUNTS' | translate }}</span>
+                <span class="card-value">{{ stats.lockedUsers }}</span>
+                <span class="card-meta">{{ lockedRate | number:'1.0-1' }}% {{ 'DASHBOARD_OVERVIEW.RESTRICTION_RATE' | translate }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insights Grid -->
+    <div class="insights-grid">
+        <div class="insight-panel glass-panel">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-pie-chart-2-line"></i></div>
+                    <div>
+                        <h3>{{ 'DASHBOARD_OVERVIEW.DOMAIN_DISTRIBUTION' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_OVERVIEW.USERS_BY_PROVIDER' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-body split">
+                <div class="chart-container">
+                    <div class="donut-chart" [style.background]="stats.emailChartGradient">
+                        <div class="donut-center">
+                            <span class="total">{{ stats.totalUsers }}</span>
+                            <span class="txt">{{ 'DASHBOARD_OVERVIEW.TOTAL' | translate }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-list">
+                    <div class="stat-item" *ngFor="let d of stats.emailDomains">
+                        <div class="stat-info">
+                            <span class="dot" [style.background]="d.color"></span>
+                            <span class="name">{{ d.name }}</span>
+                        </div>
+                        <div class="stat-val">
+                            <span class="count">{{ d.count }}</span>
+                            <span class="per">{{ d.percentage | number:'1.0-0' }}%</span>
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="stats.emailDomains.length === 0">
+                        <i class="ri-inbox-line"></i>
+                        <p>{{ 'COMMON.NO_RESULTS' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="insight-panel glass-panel">
+            <div class="panel-header">
+                <div class="title-with-icon">
+                    <div class="icon-box"><i class="ri-user-settings-line"></i></div>
+                    <div>
+                        <h3>{{ 'DASHBOARD_OVERVIEW.SECURITY_ROLES' | translate }}</h3>
+                        <p>{{ 'DASHBOARD_OVERVIEW.PRIVILEGE_ALLOCATION' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <div class="role-bars" *ngIf="stats.roles.length > 0">
+                    <div class="role-item" *ngFor="let r of stats.roles | slice:0:5">
+                        <div class="role-header">
+                            <span class="role-name">{{ r.name }}</span>
+                            <span class="role-count">{{ r.count }} {{ 'DASHBOARD_OVERVIEW.USERS_COUNT' | translate:{value: r.count} }}</span>
+                        </div>
+                        <div class="role-progress">
+                            <div class="progress-bar" [style.width.%]="rolePercent(r.count)"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-state" *ngIf="stats.roles.length === 0">
+                    <i class="ri-shield-line"></i>
+                    <p>{{ 'COMMON.NO_RESULTS' | translate }}</p>
+                </div>
+
+                <div class="top-role-highlight" *ngIf="topRole">
+                    <i class="ri-vip-crown-line"></i>
+                    <span>{{ 'DASHBOARD_OVERVIEW.PRIMARY_ROLE' | translate }}: <strong>{{ topRole.name }}</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="section-divider">
+        <span class="divider-text">{{ 'DASHBOARD_OVERVIEW.SYSTEM_MANAGEMENT' | translate }}</span>
+    </div>
+
+    <div class="nav-grid">
+        <a routerLink="/dashboard/orders" class="nav-card highlight">
+            <div class="nav-icon"><i class="ri-shopping-cart-2-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.ORDERS' | translate }}</h4>
+                <p>{{ 'ORDERS.SUBTITLE' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/products-analytics" class="nav-card">
+            <div class="nav-icon"><i class="ri-bar-chart-2-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.AI_ANALYTICS' | translate }}</h4>
+                <p>{{ 'DASHBOARD_OVERVIEW.SUBTITLE' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/products" class="nav-card">
+            <div class="nav-icon"><i class="ri-shopping-bag-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD_OVERVIEW.CATALOGUE' | translate }}</h4>
+                <p>{{ 'DASHBOARD_OVERVIEW.INVENTORY' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/categories" class="nav-card">
+            <div class="nav-icon"><i class="ri-archive-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.CATEGORIES' | translate }}</h4>
+                <p>{{ 'DASHBOARD_OVERVIEW.TAXONOMY' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/collections" class="nav-card">
+            <div class="nav-icon"><i class="ri-stack-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.COLLECTIONS' | translate }}</h4>
+                <p>{{ 'COLLECTIONS.TITLE' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/users" class="nav-card">
+            <div class="nav-icon"><i class="ri-team-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.USERS' | translate }}</h4>
+                <p>{{ 'DASHBOARD_OVERVIEW.PRIVILEGE_ALLOCATION' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/product-reviews" class="nav-card">
+            <div class="nav-icon"><i class="ri-chat-voice-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD_OVERVIEW.FEEDBACK' | translate }}</h4>
+                <p>{{ 'PRODUCT.REVIEWS' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/promotions" class="nav-card">
+            <div class="nav-icon"><i class="ri-coupon-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.MARKETING' | translate }}</h4>
+                <p>{{ 'DASHBOARD_OVERVIEW.GLOBAL_REACH' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/newsletter" class="nav-card">
+            <div class="nav-icon"><i class="ri-mail-send-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD_OVERVIEW.CAMPAIGNS' | translate }}</h4>
+                <p>{{ 'DASHBOARD.NEWSLETTER' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/support-tickets" class="nav-card">
+            <div class="nav-icon"><i class="ri-customer-service-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.SUPPORT' | translate }}</h4>
+                <p>{{ 'DASHBOARD.SUPPORT_TICKETS' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/store-settings" class="nav-card highlight">
+            <div class="nav-icon"><i class="ri-store-2-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD_OVERVIEW.STORE_FRONT' | translate }}</h4>
+                <p>{{ 'DASHBOARD.STORE_SETTINGS' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/store-settings" [queryParams]="{tab: 'banners'}" class="nav-card">
+            <div class="nav-icon"><i class="ri-image-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD_OVERVIEW.BANNERS' | translate }}</h4>
+                <p>{{ 'HOME.HERO_TITLE' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/store-settings" [queryParams]="{tab: 'offers'}" class="nav-card">
+            <div class="nav-icon"><i class="ri-coupon-3-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD_OVERVIEW.OFFERS' | translate }}</h4>
+                <p>{{ 'HOME.EXCLUSIVE_DEAL' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/product-attributes" class="nav-card">
+            <div class="nav-icon"><i class="ri-price-tag-3-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.ATTRIBUTES' | translate }}</h4>
+                <p>{{ 'PRODUCT.SPECIFICATIONS' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/faqs" class="nav-card">
+            <div class="nav-icon"><i class="ri-question-answer-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.FAQS' | translate }}</h4>
+                <p>{{ 'SUPPORT.FAQ_SECTION.TITLE' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/services" class="nav-card">
+            <div class="nav-icon"><i class="ri-settings-5-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.SERVICES' | translate }}</h4>
+                <p>{{ 'DASHBOARD.SETTINGS' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+
+        <a routerLink="/dashboard/rules" class="nav-card">
+            <div class="nav-icon"><i class="ri-shield-keyhole-line"></i></div>
+            <div class="nav-content">
+                <h4>{{ 'DASHBOARD.RULES_PERMISSIONS' | translate }}</h4>
+                <p>{{ 'DASHBOARD_OVERVIEW.SECURITY_ROLES' | translate }}</p>
+            </div>
+            <i class="ri-arrow-right-up-line nav-arrow"></i>
+        </a>
+    </div>
+</div>

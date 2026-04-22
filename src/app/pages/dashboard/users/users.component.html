@@ -1,0 +1,125 @@
+<div class="dashboard-container fade-in">
+    <div class="header">
+        <h1>{{ 'DASHBOARD_USERS.TITLE' | translate }}</h1>
+        <div class="search-box">
+            <i class="ri-search-line search-icon"></i>
+            <input [formControl]="searchControl" type="text" [placeholder]="'DASHBOARD_USERS.SEARCH_PLACEHOLDER' | translate" class="search-input">
+        </div>
+    </div>
+
+    <!-- Users Cards Grid -->
+    <div class="cards-grid">
+        <div *ngFor="let user of users" class="user-card">
+            <div class="card-top">
+                <div class="user-header">
+                    <div class="avatar">{{ (user.firstName && user.firstName.length > 0) ? user.firstName.charAt(0) :
+                        'U' }}</div>
+                    <div class="user-identity">
+                        <h3>{{ user.firstName }} {{ user.lastName }}</h3>
+                        <span class="username">@{{ user.username }}</span>
+                    </div>
+                </div>
+                <div class="status-indicator">
+                    <span class="badge status-badge" [class.locked]="user.lockoutEnabled">
+                        {{ (user.lockoutEnabled ? 'DASHBOARD_USERS.LOCKED' : 'DASHBOARD_USERS.ACTIVE') | translate }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="info-item">
+                    <i class="ri-mail-line icon"></i>
+                    <span>{{ user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <i class="ri-shield-user-line icon"></i>
+                    <span class="badge role-badge">{{ user.role || ('DASHBOARD_USERS.ROLE_USER' | translate) }}</span>
+                </div>
+                <div class="info-item" *ngIf="user.segment">
+                    <i class="ri-group-line icon"></i>
+                    <span class="segment-text">{{ user.segment }}</span>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button class="btn-action edit" (click)="openEditModal(user)" [title]="'DASHBOARD_USERS.MANAGE' | translate">
+                    <i class="ri-settings-3-line"></i> {{ 'DASHBOARD_USERS.MANAGE' | translate }}
+                </button>
+                <button class="btn-action delete" (click)="deleteUser(user.id)" [title]="'DASHBOARD_USERS.REMOVE' | translate">
+                    <i class="ri-delete-bin-line"></i> {{ 'DASHBOARD_USERS.REMOVE' | translate }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="users.length === 0 && !isLoading" class="empty-state-card">
+            <div class="icon">🔍</div>
+            <h3>{{ 'DASHBOARD_USERS.NO_USERS_FOUND' | translate }}</h3>
+            <p>{{ 'DASHBOARD_USERS.ADJUST_SEARCH' | translate }}</p>
+        </div>
+    </div>
+
+
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+        <button class="btn-page" [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">
+            <i class="ri-arrow-left-s-line"></i>
+        </button>
+        <span class="page-info">{{ 'DASHBOARD_USERS.PAGE_INFO' | translate:{current: currentPage, total: totalPages, count: totalCount} }}</span>
+        <button class="btn-page" [disabled]="currentPage === totalPages" (click)="onPageChange(currentPage + 1)">
+            <i class="ri-arrow-right-s-line"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Edit Modal (keeping logic, updating styles via SCSS) -->
+<div class="modal-backdrop" *ngIf="showModal && selectedUser">
+    <div class="modal-content animate-scale-up">
+        <div class="modal-header">
+            <div class="modal-title-group">
+                <h2>{{ 'DASHBOARD_USERS.MANAGE_USER' | translate }}</h2>
+                <span class="subtitle">{{ selectedUser.username }}</span>
+            </div>
+            <button class="close-btn" (click)="closeModal()"><i class="ri-close-line"></i></button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="activeTab === 'roles'" (click)="activeTab = 'roles'">{{ 'DASHBOARD_USERS.ROLES' | translate }}</button>
+            <button class="tab-btn" [class.active]="activeTab === 'permissions'"
+                (click)="activeTab = 'permissions'">{{ 'DASHBOARD_USERS.PERMISSIONS' | translate }}</button>
+        </div>
+
+        <div class="tab-content" *ngIf="activeTab === 'roles'">
+            <form [formGroup]="roleForm" (ngSubmit)="updateRole()">
+                <div class="form-group">
+                    <label>{{ 'DASHBOARD_USERS.ASSIGN_ROLE' | translate }}</label>
+                    <div class="select-wrapper">
+                        <select formControlName="roleName" class="form-input">
+                            <option value="">{{ 'DASHBOARD_USERS.SELECT_ROLE' | translate }}</option>
+                            <option *ngFor="let role of availableRoles" [value]="role.name">{{ role.name }}</option>
+                        </select>
+                        <i class="ri-arrow-down-s-line arrow"></i>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary" [disabled]="roleForm.invalid">{{ 'DASHBOARD_USERS.UPDATE_ROLE' | translate }}</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="tab-content" *ngIf="activeTab === 'permissions'">
+            <form [formGroup]="permissionsForm" (ngSubmit)="updatePermissions()">
+                <div class="form-group">
+                    <label>{{ 'DASHBOARD_USERS.DIRECT_PERMISSIONS' | translate }}</label>
+                    <textarea formControlName="permissions" class="form-input" rows="4"
+                        [placeholder]="'DASHBOARD_USERS.PERMISSIONS_PLACEHOLDER' | translate"></textarea>
+                    <small>{{ 'DASHBOARD_USERS.PERMISSIONS_HELPER' | translate }}</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary" [disabled]="permissionsForm.invalid">{{ 'DASHBOARD_USERS.UPDATE_PERMISSIONS' | translate }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,188 @@
+<div class="promotions-container">
+    <header class="header">
+        <div class="header-left">
+            <h1>{{ 'DASHBOARD_PROMOTIONS.TITLE' | translate }}</h1>
+            <p>{{ 'DASHBOARD_PROMOTIONS.SUBTITLE' | translate }}</p>
+        </div>
+        <button class="btn-primary" (click)="openCreateModal()">
+            <i class="ri-add-line"></i> {{ 'DASHBOARD_PROMOTIONS.CREATE_BTN' | translate }}
+        </button>
+    </header>
+
+    <div class="stats-cards">
+        <div class="stat-card">
+            <div class="icon-box blue">
+                <i class="ri-coupon-2-line"></i>
+            </div>
+            <div class="stat-info">
+                <span class="label">{{ 'DASHBOARD_PROMOTIONS.STATS_TOTAL' | translate }}</span>
+                <span class="value">{{ promotions().length }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="icon-box green">
+                <i class="ri-checkbox-circle-line"></i>
+            </div>
+            <div class="stat-info">
+                <span class="label">{{ 'DASHBOARD_PROMOTIONS.STATS_ACTIVE' | translate }}</span>
+                <span class="value">{{ promotions().length }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Promotions Table -->
+    <div class="table-card" [class.loading]="isLoading()">
+        <div class="table-responsive">
+            <table class="promotions-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'DASHBOARD_PROMOTIONS.TABLE_CODE' | translate }}</th>
+                        <th>{{ 'DASHBOARD_PROMOTIONS.TABLE_TYPE' | translate }}</th>
+                        <th>{{ 'DASHBOARD_PROMOTIONS.TABLE_VALUE' | translate }}</th>
+                        <th>{{ 'DASHBOARD_PROMOTIONS.TABLE_USAGE' | translate }}</th>
+                        <th>{{ 'DASHBOARD_PROMOTIONS.TABLE_VALIDITY' | translate }}</th>
+                        <th>{{ 'DASHBOARD_PROMOTIONS.TABLE_APPLIES_TO' | translate }}</th>
+                        <th>{{ 'COMMON.STATUS' | translate }}</th>
+                        <th>{{ 'COMMON.ACTIONS' | translate }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let promo of promotions()">
+                        <td data-label="Code">
+                            <div class="code-badge">{{ promo.code }}</div>
+                        </td>
+                        <td data-label="Type">{{ getTypeLabel(promo.type) | translate }}</td>
+                        <td data-label="Value">
+                            <span class="promo-value" [class.percentage]="promo.type === 0">
+                                {{ promo.value }}{{ promo.type === 0 ? '%' : ' EGP' }}
+                            </span>
+                        </td>
+                        <td data-label="Usage">
+                            <div class="usage-info">
+                                <span class="used">0</span>
+                                <span class="sep">/</span>
+                                <span class="limit">{{ promo.usageLimit || '∞' }}</span>
+                            </div>
+                        </td>
+                        <td data-label="Validity">
+                            <div class="validity">
+                                <span class="date">{{ promo.startsAt | date:'shortDate' }}</span>
+                                <i class="ri-arrow-right-line"></i>
+                                <span class="date">{{ promo.endsAt | date:'shortDate' }}</span>
+                            </div>
+                        </td>
+                        <td data-label="Applies To">{{ getAppliesToLabel(promo.appliesToType) | translate }}</td>
+                        <td data-label="Status">
+                            <span class="status-badge" [class.active]="promo.isActive">
+                                {{ (promo.isActive ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | translate }}
+                            </span>
+                        </td>
+                        <td data-label="Actions">
+                            <div class="actions">
+                                <button class="action-btn edit" (click)="openEditModal(promo)" title="Edit">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                                <button class="action-btn delete" (click)="deletePromotion(promo.id)" title="Delete">
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty-state" *ngIf="promotions().length === 0 && !isLoading()">
+            <i class="ri-coupon-3-line"></i>
+            <h3>{{ 'DASHBOARD_PROMOTIONS.EMPTY_TITLE' | translate }}</h3>
+            <p>{{ 'DASHBOARD_PROMOTIONS.EMPTY_SUB' | translate }}</p>
+            <button class="btn-outline" (click)="openCreateModal()">{{ 'DASHBOARD_PROMOTIONS.CREATE_BTN' | translate }}</button>
+        </div>
+    </div>
+
+    <!-- Modal for Create/Edit -->
+    <div class="modal-overlay" *ngIf="isModalOpen()" (click)="closeModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <header class="modal-header">
+                <h2>{{ (isEditMode() ? 'DASHBOARD_PROMOTIONS.EDIT_TITLE' : 'DASHBOARD_PROMOTIONS.NEW_TITLE') | translate }}</h2>
+                <button class="close-btn" (click)="closeModal()">
+                    <i class="ri-close-line"></i>
+                </button>
+            </header>
+
+            <form [formGroup]="promotionForm" (ngSubmit)="savePromotion()">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.CODE_LABEL' | translate }}</label>
+                            <input type="text" formControlName="code" [placeholder]="'DASHBOARD_PROMOTIONS.CODE_PLACEHOLDER' | translate">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.TYPE_LABEL' | translate }}</label>
+                            <select formControlName="type">
+                                <option *ngFor="let t of promotionTypes" [ngValue]="t.value">{{ t.label | translate }}</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.VALUE_LABEL' | translate }}</label>
+                            <input type="number" formControlName="value">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.START_DATE' | translate }}</label>
+                            <input type="datetime-local" formControlName="startsAt">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.END_DATE' | translate }}</label>
+                            <input type="datetime-local" formControlName="endsAt">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.USAGE_LIMIT' | translate }}</label>
+                            <input type="number" formControlName="usageLimit" [placeholder]="'DASHBOARD_PROMOTIONS.LIMIT_HINT' | translate">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.LIMIT_PER_USER' | translate }}</label>
+                            <input type="number" formControlName="usagePerUser">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.MIN_ORDER' | translate }}</label>
+                            <input type="number" formControlName="minimumOrderAmount">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.MAX_DISCOUNT' | translate }}</label>
+                            <input type="number" formControlName="maxDiscountAmount">
+                        </div>
+
+                        <div class="form-group">
+                            <label>{{ 'DASHBOARD_PROMOTIONS.APPLIES_TO_LABEL' | translate }}</label>
+                            <select formControlName="appliesToType">
+                                <option *ngFor="let a of appliesToTypes" [ngValue]="a.value">{{ a.label | translate }}</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group checkbox">
+                            <label>
+                                <input type="checkbox" formControlName="isActive">
+                                {{ 'DASHBOARD_PROMOTIONS.IS_ACTIVE' | translate }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" class="btn-ghost" (click)="closeModal()">{{ 'COMMON.CANCEL' | translate }}</button>
+                    <button type="submit" class="btn-primary" [disabled]="promotionForm.invalid || isLoading()">
+                        {{ (isLoading() ? 'COMMON.SAVING' : 'COMMON.SAVE_CHANGES') | translate }}
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </div>
+</div>

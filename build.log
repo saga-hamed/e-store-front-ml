@@ -1,0 +1,417 @@
+
+> e-store@0.0.0 build
+> ng build
+
+Node.js version v25.2.1 detected.
+Odd numbered Node.js versions will not enter LTS status and should not be used for production. For more information, please see https://nodejs.org/en/about/previous-releases/.
+❯ Building...
+✔ Building...
+Application bundle generation failed. [27.547 seconds] - 2026-03-17T19:17:04.764Z
+
+✘ [ERROR] unmatched "}".
+    ╷
+621 │ }
+    │ ^
+    ╵
+  src/app/components/navbar/navbar.component.scss 621:1  root stylesheet [plugin angular-sass]
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/components/pipes/url.pipe.ts:2:28:
+      2 │ import { environment } from '../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/core/services/analytics.service.ts:4:28:
+      4 │ import { environment } from '../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/core/services/shipping.service.ts:4:28:
+      4 │ import { environment } from '../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/core/services/stripe.service.ts:3:28:
+      3 │ import { environment } from '../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/auth/confirm-email/confirm-email.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/auth/forgot-password/forgot-password.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/auth/login/login.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/auth/register/register.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/auth/reset-password/reset-password.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/auth/services/auth.service.ts:5:28:
+      5 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/auth/verify-otp/verify-otp.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/categories/categories-list/categories-list.component.ts:7:28:
+      7 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/categories/category-form/category-form.component.ts:8:28:
+      8 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/categories/category.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/categories/services/category.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/collections/collection.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/faqs/services/faq-dashboard.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/faqs/services/faq.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/newsletter/services/newsletter-dashboard.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/orders/order.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/product-attributes/product-attribute.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/product-reviews/product-review.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/products/analytics/products-analytics.component.ts:5:28:
+      5 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/products/product.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/products/products.component.ts:7:28:
+      7 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/products/services/product.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/promotions/promotion.service.ts:3:28:
+      3 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/rules/services/rules.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/service-configurations/components/service-form-modal/service-form-modal.component.ts:6:28:
+      6 │ ... { environment } from '../../../../../../environments/environment';
+        ╵                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/service-configurations/service-configurations.component.ts:10:28:
+      10 │ import { environment } from '../../../../environments/environment';
+         ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/service-configurations/services/service-configuration.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/services/dashboard.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/store/services/store.service.ts:5:28:
+      5 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/store/store-settings/components/exclusive-offers/exclusive-offers.service.ts:3:28:
+      3 │ ...environment } from '../../../../../../../environments/environment';
+        ╵                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/store/store-settings/components/general-info/general-info.component.ts:9:28:
+      9 │ ...environment } from '../../../../../../../environments/environment';
+        ╵                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/store/store-settings/components/general-info/general-info.service.ts:3:28:
+      3 │ ...environment } from '../../../../../../../environments/environment';
+        ╵                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/store/store-settings/components/home-banners/home-banners.service.ts:3:28:
+      3 │ ...environment } from '../../../../../../../environments/environment';
+        ╵                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/store/store-settings/components/shop-by-items/shop-by-items.service.ts:3:28:
+      3 │ ...environment } from '../../../../../../../environments/environment';
+        ╵                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/store/store.service.ts:3:28:
+      3 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/support-tickets/services/support-ticket-dashboard.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/support-tickets/services/support-ticket.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/dashboard/users/services/users.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/cart/cart.component.ts:14:28:
+      14 │ import { environment } from '../../../../environments/environment';
+         ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/cart/services/cart.service.ts:3:28:
+      3 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/catalog/services/category.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/catalog/services/collection.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/catalog/services/product.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/catalog/services/search.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/home/services/home.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/my-orders/my-orders.component.ts:8:28:
+      8 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/my-orders/my-orders.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/product-details/product-details.component.ts:13:28:
+      13 │ import { environment } from '../../../../environments/environment';
+         ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/profile/edit-profile/edit-profile.component.ts:10:28:
+      10 │ ...rt { environment } from '../../../../../environments/environment';
+         ╵                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/profile/profile.component.ts:8:28:
+      8 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/profile/profile.service.ts:4:28:
+      4 │ import { environment } from '../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/support/components/support-faq/services/faq-public.service.ts:4:28:
+      4 │ ...environment } from '../../../../../../../environments/environment';
+        ╵                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+✘ [ERROR] TS2306: File '/mnt/Data/Development/Web/E-Store-ML_BigData/e-store.front-ml/src/environments/environment.prod.ts' is not a module. [plugin angular-compiler]
+
+    src/app/pages/public/support/services/support-ticket.service.ts:4:28:
+      4 │ import { environment } from '../../../../../environments/environment';
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+

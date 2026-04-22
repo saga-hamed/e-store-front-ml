@@ -1,0 +1,105 @@
+<div class="ticket-view-wrapper fade-in-up">
+  <div class="ticket-grid">
+    <div class="form-container">
+      <div class="form-card glass-card">
+        <div class="card-header">
+          <div class="icon-box">
+            <i class="ri-chat-smile-2-line"></i>
+          </div>
+          <div class="header-text">
+            <h2>{{ 'SUPPORT.TICKET.TITLE' | translate }}</h2>
+            <p>{{ 'SUPPORT.TICKET.SUBTITLE' | translate }}</p>
+          </div>
+        </div>
+
+        <form (ngSubmit)="submitTicket()" class="elite-form" *ngIf="!showSuccess">
+          <div class="form-row">
+            <div class="input-group">
+              <label><i class="ri-user-line"></i> {{ 'SUPPORT.TICKET.FULL_NAME' | translate }}</label>
+              <input type="text" [(ngModel)]="ticketForm.name" name="name" 
+                     [placeholder]="'SUPPORT.TICKET.NAME_PLACEHOLDER' | translate" required [disabled]="isSubmitting">
+            </div>
+            <div class="input-group">
+              <label><i class="ri-mail-line"></i> {{ 'SUPPORT.TICKET.EMAIL' | translate }}</label>
+              <input type="email" [(ngModel)]="ticketForm.email" name="email" 
+                     [placeholder]="'SUPPORT.TICKET.EMAIL_PLACEHOLDER' | translate" required [disabled]="isSubmitting">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-group">
+              <label><i class="ri-folder-open-line"></i> {{ 'SUPPORT.TICKET.CATEGORY' | translate }}</label>
+              <select [(ngModel)]="ticketForm.category" name="category" [disabled]="isSubmitting">
+                <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name | translate }}</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label><i class="ri-flashlight-line"></i> {{ 'SUPPORT.TICKET.PRIORITY' | translate }}</label>
+              <select [(ngModel)]="ticketForm.priority" name="priority" [disabled]="isSubmitting">
+                <option *ngFor="let pri of priorities" [value]="pri.id">{{ pri.name | translate }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-group full-width">
+            <label><i class="ri-bookmark-line"></i> {{ 'SUPPORT.TICKET.SUBJECT' | translate }}</label>
+            <input type="text" [(ngModel)]="ticketForm.subject" name="subject" 
+                   [placeholder]="'SUPPORT.TICKET.SUB_PLACEHOLDER' | translate" required [disabled]="isSubmitting">
+          </div>
+
+          <div class="input-group full-width">
+            <label><i class="ri-message-line"></i> {{ 'SUPPORT.TICKET.MESSAGE' | translate }}</label>
+            <textarea [(ngModel)]="ticketForm.message" name="message" rows="5" 
+                      [placeholder]="'SUPPORT.TICKET.MSG_PLACEHOLDER' | translate" required [disabled]="isSubmitting"></textarea>
+          </div>
+
+          <div class="error-msg" *ngIf="errorMessage">
+            <i class="ri-error-warning-line"></i>
+            <span>{{ errorMessage }}</span>
+          </div>
+
+          <button type="submit" class="submit-btn" [disabled]="isSubmitting">
+            <span class="btn-content" *ngIf="!isSubmitting">
+              {{ 'SUPPORT.TICKET.SUBMIT' | translate }}
+              <i class="ri-arrow-right-line"></i>
+            </span>
+            <div class="premium-spinner" *ngIf="isSubmitting"></div>
+          </button>
+        </form>
+
+        <div class="success-state" *ngIf="showSuccess">
+          <div class="success-visual">
+            <div class="circle-check">
+              <i class="ri-check-line"></i>
+            </div>
+            <div class="sparkles">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <h3>{{ 'SUPPORT.TICKET.SUCCESS' | translate }}</h3>
+          <p [innerHTML]="'SUPPORT.TICKET.SUCCESS_MSG' | translate:{value: ticketId, email: ticketForm.email}"></p>
+          <button class="reset-btn glass-btn" (click)="showSuccess = false">
+            <i class="ri-refresh-line"></i>
+            {{ 'SUPPORT.TICKET.SUBMIT_ANOTHER' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="info-sidebar">
+      <div class="info-card glass-card">
+        <div class="card-icon"><i class="ri-time-line"></i></div>
+        <h4>{{ 'SUPPORT.TICKET.RESP_TIME' | translate }}</h4>
+        <div class="highlight-val">{{ 'SUPPORT.TICKET.RESP_TIME_VAL' | translate }}</div>
+        <p>{{ 'SUPPORT.TICKET.RESP_TIME_DESC' | translate }}</p>
+      </div>
+
+      <div class="info-card glass-card emergency">
+        <div class="card-icon"><i class="ri-error-warning-line"></i></div>
+        <h4>{{ 'SUPPORT.TICKET.EMERGENCY' | translate }}</h4>
+        <p>{{ 'SUPPORT.TICKET.EMERGENCY_DESC' | translate }}</p>
+        <span class="emergency-badge">{{ 'COMMON.URGENT' | translate }}</span>
+      </div>
+    </aside>
+  </div>
+</div>

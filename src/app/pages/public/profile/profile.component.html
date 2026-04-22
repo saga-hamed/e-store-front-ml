@@ -1,0 +1,150 @@
+<div class="profile-page-v2">
+    <app-loader [show]="isLoading && !profile"></app-loader>
+
+    <!-- ── Error / Not Found State ──────────────────────────────── -->
+    <div class="profile-error-state" *ngIf="error && !isLoading" data-aos="zoom-in">
+        <div class="error-glass-card">
+            <div class="error-icon-box">
+                <i class="ri-user-unfollow-line"></i>
+            </div>
+            <h2>{{ 'PROFILE.NOT_FOUND' | translate }}</h2>
+            <p>{{ error }}</p>
+            <button routerLink="/catalog" class="btn-return-premium">
+                <i class="ri-arrow-left-s-line"></i>
+                {{ 'PROFILE.RETURN_CATALOG' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Main Profile Content ─────────────────────────────────── -->
+    <main class="profile-main-layout" *ngIf="profile">
+        
+        <!-- 1. PREMIUM HEADER SECTION -->
+        <section class="profile-hero-premium" data-aos="fade-down">
+            <!-- Dynamic Cover -->
+            <div class="cover-wrapper">
+                <div class="cover-gradient-overlay"></div>
+                <img *ngIf="profile.coverUrl" [src]="resolveImageUrl(profile.coverUrl)" alt="Cover" class="cover-img">
+                <div *ngIf="!profile.coverUrl" class="cover-default-mesh"></div>
+                
+                <div class="container-premium hero-content-overlay">
+                    <div class="info-stripe-flex">
+                        <div class="avatar-col-premium">
+                            <div class="profile-avatar-box-luxury">
+                                <img *ngIf="profile.avatarUrl" [src]="resolveImageUrl(profile.avatarUrl)" alt="Avatar">
+                                <div *ngIf="!profile.avatarUrl" class="avatar-initials-mesh">
+                                    {{ getInitials(profile.firstName, profile.lastName) }}
+                                </div>
+                                <label class="online-indicator-glow" *ngIf="profile.isOnline"></label>
+                            </div>
+                        </div>
+
+                        <div class="user-meta-col-premium">
+                            <div class="name-box-premium">
+                                <h1>{{ formatFirstName(profile.firstName) }} {{ profile.lastName }}</h1>
+                                <p class="user-headline">
+                                    <i class="ri-briefcase-line"></i>
+                                    {{ profile.jobTitle || ('PROFILE.TEAM_MEMBER' | translate) }}
+                                </p>
+                            </div>
+
+                            <div class="stats-row-premium">
+                                <div class="stat-unit">
+                                    <span class="s-val">12</span>
+                                    <span class="s-lab">{{ 'PROFILE.ORDERS' | translate }}</span>
+                                </div>
+                                <div class="stat-divider-line"></div>
+                                <div class="stat-unit">
+                                    <span class="s-val">4.9</span>
+                                    <span class="s-lab">{{ 'PROFILE.RATING' | translate }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="actions-col-premium" *ngIf="isOwner">
+                            <button class="btn-edit-profile-luxury" routerLink="/settings/profile">
+                                <i class="ri-settings-5-fill"></i>
+                                <span>{{ 'PROFILE.EDIT_PROFILE' | translate }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Glass Metadata (Experience/Badge) -->
+                <div class="floating-badge-glass" *ngIf="profile.role">
+                    <i class="ri-vip-crown-fill"></i>
+                    <span>{{ profile.role }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. BENTO CONTENT GRID -->
+        <div class="container-premium pd-bottom-lg">
+            <div class="profile-bento-grid" data-aos="fade-up">
+                
+                <!-- Box 1: About / Bio (Large) -->
+                <div class="bento-box bio-box">
+                    <h3 class="bento-title">
+                        <i class="ri-user-heart-line"></i>
+                        {{ 'PROFILE.ABOUT' | translate }}
+                    </h3>
+                    <p class="bio-text" [class.no-bio]="!profile.bio">
+                        {{ profile.bio || ('PROFILE.NO_BIO' | translate) }}
+                    </p>
+                </div>
+
+                <!-- Box 2: Stats Quick View -->
+                <div class="bento-box stats-box">
+                    <div class="stats-mini-grid">
+                        <div class="mini-stat">
+                            <span class="v">12</span>
+                            <span class="l">{{ 'PROFILE.ORDERS' | translate }}</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="v">4.9</span>
+                            <span class="l">{{ 'PROFILE.RATING' | translate }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 3: Contact Details -->
+                <div class="bento-box contact-box premium-fill">
+                    <h3 class="bento-title">
+                        <i class="ri-fingerprint-line"></i>
+                        {{ 'PROFILE.CONTACT_INFO' | translate }}
+                    </h3>
+                    <div class="bento-contact-list">
+                        <div class="c-item">
+                            <i class="ri-mail-line"></i>
+                            <span>{{ profile.email }}</span>
+                        </div>
+                        <div class="c-item" *ngIf="profile.phoneNumber">
+                            <i class="ri-phone-line"></i>
+                            <span>{{ profile.phoneNumber }}</span>
+                        </div>
+                        <div class="c-item" *ngIf="profile.city || profile.country">
+                            <i class="ri-map-pin-line"></i>
+                            <span>{{ profile.city }}{{ profile.city && profile.country ? ', ' : '' }}{{ profile.country }}</span>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Box 5: Social Hub -->
+                <div class="bento-box social-box premium-fill" *ngIf="hasSocialLinks()">
+                    <h3 class="bento-title">{{ 'PROFILE.CONNECT' | translate }}</h3>
+                    <div class="bento-social-flex">
+                        <a *ngIf="profile.facebookUrl" [href]="profile.facebookUrl" class="b-soc fb"><i class="ri-facebook-fill"></i></a>
+                        <a *ngIf="profile.twitterUrl" [href]="profile.twitterUrl" class="b-soc x"><i class="ri-twitter-x-line"></i></a>
+                        <a *ngIf="profile.instagramUrl" [href]="profile.instagramUrl" class="b-soc ig"><i class="ri-instagram-line"></i></a>
+                        <a *ngIf="profile.linkedInUrl" [href]="profile.linkedInUrl" class="b-soc in"><i class="ri-linkedin-fill"></i></a>
+                        <a *ngIf="profile.githubUrl" [href]="profile.githubUrl" class="b-soc gh"><i class="ri-github-line"></i></a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</div>

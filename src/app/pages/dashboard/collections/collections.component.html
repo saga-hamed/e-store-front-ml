@@ -1,0 +1,72 @@
+<div class="collections-container">
+    <header class="page-header-luxe">
+        <div class="header-content">
+            <div class="header-text">
+                <span class="luxe-breadcrumb">{{ 'DASHBOARD_COLLECTIONS.BREADCRUMB' | translate }}</span>
+                <h1>{{ 'DASHBOARD_COLLECTIONS.TITLE' | translate }}</h1>
+                <p>{{ 'DASHBOARD_COLLECTIONS.SUBTITLE' | translate }}</p>
+            </div>
+            <div class="header-stats" *ngIf="collections.length > 0">
+                <div class="stat-item">
+                    <span class="val">{{ collections.length }}</span>
+                    <span class="lab">{{ 'DASHBOARD_COLLECTIONS.TOTAL' | translate }}</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="stat-item">
+                    <span class="val active">{{ getActiveCount() }}</span>
+                    <span class="lab">{{ 'DASHBOARD_COLLECTIONS.LIVE' | translate }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-actions-row">
+            <div class="search-bar-premium">
+                <i class="ri-search-2-line"></i>
+                <input type="text" [placeholder]="'DASHBOARD_COLLECTIONS.FILTER_PLACEHOLDER' | translate"
+                    (input)="filterCollections($event)">
+            </div>
+            <button class="btn-luxe-primary" (click)="openCreateModal()">
+                <i class="ri-add-line"></i>
+                <span>{{ 'DASHBOARD_COLLECTIONS.CREATE_BTN' | translate }}</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && collections.length === 0" class="empty-state-luxe">
+        <div class="empty-canvas">
+            <div class="blob-bg"></div>
+            <div class="icon-stack">
+                <i class="ri-stack-line base"></i>
+                <i class="ri-add-circle-fill accent"></i>
+            </div>
+            <h3>{{ 'DASHBOARD_COLLECTIONS.EMPTY_TITLE' | translate }}</h3>
+            <p>{{ 'DASHBOARD_COLLECTIONS.EMPTY_SUB' | translate }}</p>
+            <button class="btn-luxe-outline" (click)="openCreateModal()">
+                {{ 'DASHBOARD_COLLECTIONS.INIT_FIRST' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Collections List -->
+    <div class="collections-grid" *ngIf="!isLoading && collections.length > 0">
+        <app-collection-card *ngFor="let col of collections" [collection]="col"
+            (manageProducts)="openManageProducts($event)" (edit)="openEditModal($event)"
+            (delete)="deleteCollection($event)">
+        </app-collection-card>
+    </div>
+</div>
+
+<!-- Modals -->
+<app-collection-form-modal [show]="showFormModal" [collection]="currentCollection" (close)="showFormModal = false"
+    (saved)="loadCollections()">
+</app-collection-form-modal>
+
+<app-collection-products-modal [show]="showProductModal" [collection]="currentCollection"
+    (close)="showProductModal = false" (saved)="loadCollections()">
+</app-collection-products-modal>

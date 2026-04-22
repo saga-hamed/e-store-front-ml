@@ -1,0 +1,49 @@
+<div class="settings-container">
+    <header class="settings-header">
+        <div>
+            <h1>
+                <i class="ri-store-3-line"></i>
+                {{ 'DASHBOARD_STORE_SETTINGS.TITLE' | translate }}
+            </h1>
+            <p class="subtitle">{{ 'DASHBOARD_STORE_SETTINGS.SUBTITLE' | translate }}</p>
+        </div>
+    </header>
+
+    <div class="settings-tabs">
+        <button [class.active]="activeTab === 'general'" (click)="setTab('general')">
+            <i class="ri-information-line"></i>
+            <span>{{ 'DASHBOARD_STORE_SETTINGS.GENERAL_INFO' | translate }}</span>
+        </button>
+
+        <button [class.active]="activeTab === 'banners'" (click)="setTab('banners')">
+            <i class="ri-image-line"></i>
+            <span>{{ 'DASHBOARD_STORE_SETTINGS.HOME_BANNERS' | translate }}</span>
+        </button>
+        <button [class.active]="activeTab === 'offers'" (click)="setTab('offers')">
+            <i class="ri-coupon-3-line"></i>
+            <span>{{ 'DASHBOARD_STORE_SETTINGS.EXCLUSIVE_OFFERS' | translate }}</span>
+        </button>
+        <button [class.active]="activeTab === 'items'" (click)="setTab('items')">
+            <i class="ri-shopping-cart-line"></i>
+            <span>{{ 'DASHBOARD_STORE_SETTINGS.SHOP_BY_ITEMS' | translate }}</span>
+        </button>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="settings-content">
+        <app-general-info *ngIf="activeTab === 'general'" [settings]="settingsResponse?.settings || null">
+        </app-general-info>
+
+        <app-home-banners *ngIf="activeTab === 'banners'" [banners]="settingsResponse?.homeBanners || []"
+            (refresh)="loadSettings()">
+        </app-home-banners>
+
+        <app-exclusive-offers *ngIf="activeTab === 'offers'" [offers]="settingsResponse?.exclusiveOffers || []"
+            (refresh)="loadSettings()">
+        </app-exclusive-offers>
+
+        <app-shop-by-items *ngIf="activeTab === 'items'" [items]="settingsResponse?.shopByItems || []"
+            (refresh)="loadSettings()">
+        </app-shop-by-items>
+    </div>
+</div>

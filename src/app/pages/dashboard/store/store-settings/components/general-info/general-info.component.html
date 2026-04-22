@@ -1,0 +1,217 @@
+<form [formGroup]="settingsForm" (ngSubmit)="onSubmit()" id="settingsForm" class="settings-content fade-in">
+    <section class="settings-section">
+        <div class="section-header">
+            <i class="ri-store-2-line"></i>
+            <h2>{{ 'DASHBOARD_GENERAL_INFO.BRAND_IDENTITY' | translate }}</h2>
+        </div>
+        <div class="section-body grid-2">
+            <div class="form-group">
+                <label for="storeName">{{ 'DASHBOARD_GENERAL_INFO.STORE_NAME' | translate }} <span class="required">*</span></label>
+                <input id="storeName" type="text" formControlName="storeName" [class.invalid]="isInvalid('storeName')"
+                    [placeholder]="'DASHBOARD_GENERAL_INFO.STORE_NAME_PLACEHOLDER' | translate">
+            </div>
+            <div class="form-group">
+                <label for="catchPhrase">{{ 'DASHBOARD_GENERAL_INFO.CATCHPHRASE' | translate }}</label>
+                <input id="catchPhrase" type="text" formControlName="catchPhrase" [placeholder]="'DASHBOARD_GENERAL_INFO.CATCHPHRASE_PLACEHOLDER' | translate">
+            </div>
+        </div>
+        <div class="section-body grid-2">
+            <div class="form-group upload-section">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.MAIN_LOGO' | translate }}</label>
+                <div class="upload-preview" [class.has-image]="logoPreview" (click)="logoInput.click()">
+                    <img *ngIf="logoPreview" [src]="logoPreview | url" alt="Store Logo">
+                    <div *ngIf="!logoPreview" class="upload-placeholder">
+                        <i class="ri-image-add-line"></i>
+                        <span>{{ 'DASHBOARD_GENERAL_INFO.UPLOAD_LOGO' | translate }}</span>
+                    </div>
+                </div>
+                <input #logoInput type="file" style="display: none" (change)="onFileSelected($event, 'logo')"
+                    accept="image/*">
+            </div>
+
+            <div class="form-group upload-section">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.SECONDARY_LOGO' | translate }}</label>
+                <div class="upload-preview" [class.has-image]="secondaryLogoPreview" (click)="secondaryInput.click()">
+                    <img *ngIf="secondaryLogoPreview" [src]="secondaryLogoPreview | url" alt="Secondary Logo">
+                    <div *ngIf="!secondaryLogoPreview" class="upload-placeholder">
+                        <i class="ri-image-add-line"></i>
+                        <span>{{ 'DASHBOARD_GENERAL_INFO.UPLOAD_LOGO' | translate }}</span>
+                    </div>
+                </div>
+                <input #secondaryInput type="file" style="display: none"
+                    (change)="onFileSelected($event, 'secondaryLogo')" accept="image/*">
+            </div>
+
+            <div class="form-group upload-section">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.STORE_FAVICON' | translate }}</label>
+                <div class="upload-preview icon-preview" [class.has-image]="faviconPreview"
+                    (click)="faviconInput.click()">
+                    <img *ngIf="faviconPreview" [src]="faviconPreview | url" alt="Favicon">
+                    <div *ngIf="!faviconPreview" class="upload-placeholder">
+                        <i class="ri-bookmark-3-line"></i>
+                        <span>{{ 'DASHBOARD_GENERAL_INFO.UPLOAD_ICON' | translate }}</span>
+                    </div>
+                </div>
+                <input #faviconInput type="file" style="display: none" (change)="onFileSelected($event, 'favicon')"
+                    accept="image/*">
+            </div>
+        </div>
+    </section>
+
+    <section class="settings-section">
+        <div class="section-header">
+            <i class="ri-palette-line"></i>
+            <h2>{{ 'DASHBOARD_GENERAL_INFO.BRAND_COLORS' | translate }}</h2>
+        </div>
+        <div class="section-body grid-2">
+            <div class="form-group color-group">
+                <label for="primaryColor">{{ 'DASHBOARD_GENERAL_INFO.PRIMARY_COLOR' | translate }}</label>
+                <div class="color-input-wrapper">
+                    <input id="primaryColor" type="color" formControlName="primaryColor">
+                    <input type="text" formControlName="primaryColor" class="color-hex-input" readonly>
+                </div>
+            </div>
+            <div class="form-group color-group">
+                <label for="secondaryColor">{{ 'DASHBOARD_GENERAL_INFO.SECONDARY_COLOR' | translate }}</label>
+                <div class="color-input-wrapper">
+                    <input id="secondaryColor" type="color" formControlName="secondaryColor">
+                    <input type="text" formControlName="secondaryColor" class="color-hex-input" readonly>
+                </div>
+            </div>
+            <div class="form-group color-group">
+                <label for="accentColor">{{ 'DASHBOARD_GENERAL_INFO.ACCENT_COLOR' | translate }}</label>
+                <div class="color-input-wrapper">
+                    <input id="accentColor" type="color" formControlName="accentColor">
+                    <input type="text" formControlName="accentColor" class="color-hex-input" readonly>
+                </div>
+            </div>
+            <div class="form-group color-group">
+                <label for="backgroundColor">{{ 'DASHBOARD_GENERAL_INFO.BACKGROUND_COLOR' | translate }}</label>
+                <div class="color-input-wrapper">
+                    <input id="backgroundColor" type="color" formControlName="backgroundColor">
+                    <input type="text" formControlName="backgroundColor" class="color-hex-input" readonly>
+                </div>
+            </div>
+            <div class="form-group color-group">
+                <label for="textColor">{{ 'DASHBOARD_GENERAL_INFO.TEXT_COLOR' | translate }}</label>
+                <div class="color-input-wrapper">
+                    <input id="textColor" type="color" formControlName="textColor">
+                    <input type="text" formControlName="textColor" class="color-hex-input" readonly>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="settings-section">
+        <div class="section-header">
+            <i class="ri-information-line"></i>
+            <h2>{{ 'DASHBOARD_GENERAL_INFO.ABOUT_US' | translate }}</h2>
+        </div>
+        <div class="section-body">
+            <div class="form-group">
+                <label for="aboutSection">{{ 'DASHBOARD_GENERAL_INFO.STORE_DESCRIPTION' | translate }}</label>
+                <textarea id="aboutSection" formControlName="aboutSection" rows="5"
+                    [placeholder]="'DASHBOARD_GENERAL_INFO.STORE_STORY_PLACEHOLDER' | translate"></textarea>
+            </div>
+        </div>
+    </section>
+
+    <section class="settings-section">
+        <div class="section-header">
+            <i class="ri-contacts-line"></i>
+            <h2>{{ 'DASHBOARD_GENERAL_INFO.CONTACT_SEO' | translate }}</h2>
+        </div>
+        <div class="section-body grid-2">
+            <div class="form-group">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.PUBLIC_EMAILS' | translate }}</label>
+                <div formArrayName="contactEmails" class="array-container">
+                    <div *ngFor="let email of contactEmails.controls; let i = index" class="array-item">
+                        <input [formControlName]="i" type="email" placeholder="email@example.com">
+                        <button type="button" class="btn-icon delete" (click)="removeEmail(i)"
+                            *ngIf="contactEmails.length > 1">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="btn-text-add" (click)="addEmail()">
+                        <i class="ri-add-line"></i> {{ 'DASHBOARD_GENERAL_INFO.ADD_EMAIL' | translate }}
+                    </button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.SUPPORT_PHONES' | translate }}</label>
+                <div formArrayName="contactPhoneNumbers" class="array-container">
+                    <div *ngFor="let phone of contactPhoneNumbers.controls; let i = index" class="array-item">
+                        <input [formControlName]="i" type="text" placeholder="+20 ...">
+                        <button type="button" class="btn-icon delete" (click)="removePhone(i)"
+                            *ngIf="contactPhoneNumbers.length > 1">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="btn-text-add" (click)="addPhone()">
+                        <i class="ri-add-line"></i> {{ 'DASHBOARD_GENERAL_INFO.ADD_PHONE' | translate }}
+                    </button>
+                </div>
+            </div>
+            <div class="form-group span-2">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.PHYSICAL_ADDRESSES' | translate }}</label>
+                <div formArrayName="addresses" class="array-container">
+                    <div *ngFor="let addr of addresses.controls; let i = index" class="array-item">
+                        <textarea [formControlName]="i" rows="2" [placeholder]="'DASHBOARD_GENERAL_INFO.ADDRESS_PLACEHOLDER' | translate"></textarea>
+                        <button type="button" class="btn-icon delete" (click)="removeAddress(i)"
+                            *ngIf="addresses.length > 1">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="btn-text-add" (click)="addAddress()">
+                        <i class="ri-add-line"></i> {{ 'DASHBOARD_GENERAL_INFO.ADD_ADDRESS' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="settings-section">
+        <div class="section-header">
+            <i class="ri-share-line"></i>
+            <h2>{{ 'DASHBOARD_GENERAL_INFO.SOCIAL_CONNECTIONS' | translate }}</h2>
+        </div>
+        <div class="section-body grid-2">
+            <div class="form-group">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.FACEBOOK' | translate }}</label>
+                <div class="input-with-icon">
+                    <i class="ri-facebook-fill icon-fb"></i>
+                    <input type="text" formControlName="facebookUrl">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.INSTAGRAM' | translate }}</label>
+                <div class="input-with-icon">
+                    <i class="ri-instagram-line icon-ig"></i>
+                    <input type="text" formControlName="instagramUrl">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.TWITTER' | translate }}</label>
+                <div class="input-with-icon">
+                    <i class="ri-twitter-x-fill icon-tw"></i>
+                    <input type="text" formControlName="twitterUrl">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>{{ 'DASHBOARD_GENERAL_INFO.LINKEDIN' | translate }}</label>
+                <div class="input-with-icon">
+                    <i class="ri-linkedin-fill icon-li"></i>
+                    <input type="text" formControlName="linkedInUrl">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions" style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+            <i class="ri-save-line" *ngIf="!isSaving"></i>
+            <span class="spinner" *ngIf="isSaving"></span>
+            {{ (isSaving ? 'COMMON.SAVING' : 'COMMON.SAVE_CHANGES') | translate }}
+        </button>
+    </div>
+</form>

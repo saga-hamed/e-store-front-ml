@@ -1,0 +1,240 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--bg-secondary);
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+.support-page {
+  padding-bottom: 5rem;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+// ═════ ELITE HERO SECTION ═════
+.support-hero {
+  position: relative;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  margin-bottom: 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-soft);
+
+  [data-theme="dark"] & {
+    background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    .glow {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.2;
+      animation: drift 15s infinite alternate ease-in-out;
+    }
+
+    .glow-1 {
+      background: var(--accent);
+      top: -100px;
+      right: 10%;
+    }
+
+    .glow-2 {
+      background: #8b5cf6;
+      bottom: -100px;
+      left: 10%;
+      animation-delay: -5s;
+    }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 5;
+    max-width: 800px;
+    padding: 3rem 4% 0;
+    animation: heroReveal 1s cubic-bezier(0.16, 1, 0.3, 1);
+
+    .label-badge {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      color: #8b5cf6;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: 2.6rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+      color: var(--text-primary);
+      letter-spacing: -1px;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.7;
+    }
+  }
+}
+
+// ═════ PREMIUM TAB SYSTEM ═════
+.support-tabs {
+  position: relative;
+  display: inline-flex;
+  background: var(--bg-secondary);
+  padding: 6px;
+  border-radius: 100px;
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+
+  [data-theme="dark"] & {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .tab-btn {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.4s;
+    border-radius: 100px;
+
+    i {
+      font-size: 1.2rem;
+    }
+
+    &.active {
+      color: white;
+    }
+
+    &:hover:not(.active) {
+      color: var(--text-primary);
+    }
+  }
+
+  .tab-indicator {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 12px;
+    width: calc(50% - 18px);
+    background: var(--accent);
+    border-radius: 100px;
+    z-index: 1;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+
+    :host-context(body.rtl) & {
+      left: auto;
+      right: 12px;
+    }
+  }
+}
+
+// ═════ CONTENT LAYOUT ═════
+.support-content {
+  position: relative;
+  z-index: 10;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-top: 3rem;
+}
+
+@keyframes heroReveal {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(30px, 30px) scale(1.1); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// ═════ RESPONSIVENESS ═════
+    // ══════════════════════════════════════════════════════════
+    // MOBILE APP SUPPORT DESIGN (NATIVE STYLE)
+    // ══════════════════════════════════════════════════════════
+    @media (max-width: 768px) {
+        .support-hero {
+            padding: 3rem 1.5rem 2rem;
+            min-height: 350px;
+            
+            .hero-content {
+                text-align: center;
+                .hero-title { font-size: 2.2rem; }
+                .hero-subtitle { font-size: 0.95rem; margin: 0 auto 2rem; max-width: 100%; }
+            }
+
+            .support-tabs {
+                width: 100%;
+                height: 54px;
+                padding: 4px;
+                border-radius: 12px;
+                
+                .tab-btn {
+                    padding: 0;
+                    font-size: 0.8rem;
+                    i { font-size: 1.1rem; }
+                }
+
+                .tab-indicator {
+                    border-radius: 8px;
+                }
+            }
+        }
+
+        .support-content {
+            padding: 15px 10px 40px;
+        }
+
+        app-support-tickets, app-support-faq {
+            display: block;
+            background: var(--bg-surface);
+            border-radius: 25px;
+            padding: 20px 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-soft);
+        }
+    }

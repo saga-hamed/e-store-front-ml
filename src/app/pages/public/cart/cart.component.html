@@ -1,0 +1,332 @@
+<div class="cart-page" [class.is-loading]="isLoading()">
+    <app-loader [show]="isLoading()"></app-loader>
+
+    <header class="cart-hero">
+        <div class="hero-inner">
+            <div class="hero-top-nav">
+                <nav class="breadcrumb">
+                    <a routerLink="/"><i class="ri-home-5-line"></i> {{ 'NAV.HOME' | translate }}</a>
+                    <i class="ri-arrow-right-s-line separator"></i>
+                    <a routerLink="/catalog">{{ 'CATALOG.COLLECTIONS' | translate }}</a>
+                    <i class="ri-arrow-right-s-line separator"></i>
+                    <span class="active">{{ 'CART.SELECTION' | translate }}</span>
+                </nav>
+
+                <a routerLink="/my-orders" class="orders-history-link">
+                    <i class="ri-history-line"></i>
+                    <span>{{ 'NAV.MY_ORDERS' | translate }}</span>
+                </a>
+            </div>
+
+            <div class="hero-main-content">
+                <div class="label-badge">{{ 'CART.CHECKOUT_EXP' | translate }}</div>
+                <h1 class="hero-title">
+                    {{ 'CART.CURATE_YOUR' | translate }} <br>
+                    <span class="gold-text">{{ 'CATALOG.TIMELESS_DESIGN' | translate }}</span>
+                </h1>
+                
+                <div class="hero-stats" *ngIf="cartService.itemCount() > 0">
+                    <div class="stat-item">
+                        <strong>{{ cartService.itemCount() }}</strong>
+                        <span>{{ 'CART.PIECES_SELECTED' | translate }}</span>
+                    </div>
+                    <div class="stat-sep"></div>
+                    <div class="stat-item">
+                        <strong>{{ cartService.totalPrice() | number:'1.0-0' }}</strong>
+                        <span>{{ 'CART.TOTAL_EGP' | translate }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="cart-main-content" *ngIf="!isLoading()">
+        <div class="cart-grid-container" *ngIf="cartService.itemCount() > 0">
+            <div class="cart-items-column">
+                <div class="cart-filter-engine">
+                    <div class="engine-search">
+                        <i class="ri-search-line"></i>
+                        <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)"
+                            [placeholder]="'CART.FIND_PIECE' | translate">
+                    </div>
+                    <button class="btn-clear-all" (click)="clearCart()">
+                        <i class="ri-delete-bin-7-line"></i> {{ 'CART.CLEAR_COLLECTION' | translate }}
+                    </button>
+                </div>
+
+                <div class="selection-list">
+                    <div class="selection-item-card" *ngFor="let item of filteredItems; trackBy: trackById">
+                        <div class="card-inner">
+                            <div class="item-visual">
+                                <div class="img-container">
+                                    <img [src]="item.image | url" [alt]="item.name" loading="lazy">
+                                    <div class="img-overlay"></div>
+                                </div>
+                            </div>
+
+                            <div class="item-info">
+                                <span class="category-tag">{{ 'CART.PREMIUM_FURNITURE' | translate }}</span>
+                                <h3 class="item-name">{{ item.name }}</h3>
+                                <div class="price-block">
+                                    <span class="unit-price">{{ item.price | number:'1.0-0' }} {{ 'COMMON.EGP' | translate }}</span>
+                                    <span class="price-label">{{ 'CART.PER_UNIT' | translate }}</span>
+                                </div>
+                            </div>
+
+                            <div class="item-controls">
+                                <div class="qty-stepper">
+                                    <button (click)="decreaseQuantity(item)" [disabled]="item.quantity <= 1">
+                                        <i class="ri-subtract-line"></i>
+                                    </button>
+                                    <span class="qty-value">{{ item.quantity }}</span>
+                                    <button (click)="increaseQuantity(item)">
+                                        <i class="ri-add-line"></i>
+                                    </button>
+                                </div>
+                                <div class="item-price-section">
+                                    <div class="item-total-price">{{ item.price * item.quantity | number:'1.0-0' }} {{ 'COMMON.EGP' | translate }}</div>
+                                    <button (click)="removeItem(item)" class="btn-remove-new">
+                                        <i class="ri-delete-bin-line"></i> {{ 'CART.REMOVE' | translate }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="cart-summary-column">
+                <div class="premium-summary-card">
+                    <div class="card-header">
+                        <i class="ri-shield-check-line"></i>
+                        <h2>{{ 'CART.SUMMARY' | translate }}</h2>
+                    </div>
+                    <div class="summary-body">
+                        <div class="summary-line">
+                            <span class="label">{{ 'CART.SUBTOTAL' | translate }}</span>
+                            <span class="value">{{ cartService.totalPrice() | number:'1.0-0' }} {{ 'COMMON.EGP' | translate }}</span>
+                        </div>
+                        <div class="summary-line">
+                            <span class="label">{{ 'CART.SHIPPING' | translate }}</span>
+                            <span class="value gold-status">{{ 'CART.COMPLIMENTARY' | translate }}</span>
+                        </div>
+                        
+                        <div class="promo-engine">
+                            <div class="promo-input-wrap">
+                                <input type="text" [placeholder]="'CART.PROMO_PLACEHOLDER' | translate">
+                                <button>{{ 'PRODUCT.APPLY' | translate }}</button>
+                            </div>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="total-line">
+                            <span class="label">{{ 'CART.GRAND_TOTAL' | translate }}</span>
+                            <div class="total-value">
+                                <span class="currency">{{ 'COMMON.EGP' | translate }}</span>
+                                <span class="amount">{{ grandTotal | number:'1.0-0' }}</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-checkout-primary" (click)="openCheckout()">
+                            <span>{{ 'CART.SECURE_CHECKOUT' | translate }}</span>
+                            <i class="ri-arrow-right-line"></i>
+                        </button>
+
+                        <div class="trust-indicators">
+                            <div class="indicator"><i class="ri-lock-2-line"></i><span>{{ 'CART.SSL_ENCRYPTED' | translate }}</span></div>
+                            <div class="indicator"><i class="ri-refresh-line"></i><span>{{ 'CART.30_DAY_RETURNS' | translate }}</span></div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-selection-state" *ngIf="cartService.itemCount() === 0">
+            <div class="empty-content">
+                <div class="empty-icon-box">
+                    <i class="ri-shopping-basket-2-line"></i>
+                    <div class="ripple"></div>
+                </div>
+                <h2>{{ 'CART.EMPTY_SELECTION' | translate }}</h2>
+                <p>{{ 'CART.EMPTY_SUB' | translate }}</p>
+                <div class="empty-actions">
+                    <button class="btn-explore" routerLink="/catalog">{{ 'CART.NAVIGATE_COLLECTIONS' | translate }}</button>
+                    <button class="btn-home" routerLink="/">{{ 'CART.BACK_TO_HOME' | translate }}</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Checkout Modal Overlay -->
+    <div class="checkout-overlay" *ngIf="showCheckoutModal()" (click)="closeCheckout()">
+        <div class="checkout-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="ri-secure-payment-line"></i>
+                    <h2>{{ 'CHECKOUT.TITLE' | translate }}</h2>
+                </div>
+                <button class="modal-close" (click)="closeCheckout()"><i class="ri-close-line"></i></button>
+            </div>
+
+            <div class="checkout-steps" *ngIf="currentStep() < 4">
+                <div class="step" [class.active]="currentStep() >= 1" [class.done]="currentStep() > 1">
+                    <div class="step-circle"><i class="ri-map-pin-line"></i></div>
+                    <span>{{ 'CHECKOUT.SHIPPING_STEP' | translate }}</span>
+                </div>
+                <div class="step-line" [class.done]="currentStep() > 1"></div>
+                <div class="step" [class.active]="currentStep() >= 2" [class.done]="currentStep() > 2">
+                    <div class="step-circle"><i class="ri-file-list-3-line"></i></div>
+                    <span>{{ 'CHECKOUT.BILLING_STEP' | translate }}</span>
+                </div>
+                <div class="step-line" [class.done]="currentStep() > 2"></div>
+                <div class="step" [class.active]="currentStep() >= 3" [class.done]="currentStep() > 3">
+                    <div class="step-circle"><i class="ri-bank-card-line"></i></div>
+                    <span>{{ 'CHECKOUT.PAYMENT_STEP' | translate }}</span>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <!-- Step 1: Shipping -->
+                <div class="form-section" *ngIf="currentStep() === 1">
+                    <h3 class="section-label"><i class="ri-truck-line"></i> {{ 'CHECKOUT.SHIPPING_ADDRESS' | translate }}</h3>
+                    <div class="form-grid">
+                        <div class="form-group" [class.has-error]="showErrors() && !shippingAddress().firstName.trim()">
+                            <label>{{ 'CHECKOUT.FIRST_NAME' | translate }}</label>
+                            <input type="text" [ngModel]="shippingAddress().firstName"
+                                (ngModelChange)="updateShippingAddress('firstName', $event)" [placeholder]="'CHECKOUT.FIRST_NAME_PLACEHOLDER' | translate">
+                        </div>
+                        <div class="form-group" [class.has-error]="showErrors() && !shippingAddress().lastName.trim()">
+                            <label>{{ 'CHECKOUT.LAST_NAME' | translate }}</label>
+                            <input type="text" [ngModel]="shippingAddress().lastName"
+                                (ngModelChange)="updateShippingAddress('lastName', $event)" [placeholder]="'CHECKOUT.LAST_NAME_PLACEHOLDER' | translate">
+                        </div>
+                        <div class="form-group full" [class.has-error]="showErrors() && !shippingAddress().streetAddress.trim()">
+                            <label>{{ 'CHECKOUT.STREET_ADDRESS' | translate }}</label>
+                            <input type="text" [ngModel]="shippingAddress().streetAddress"
+                                (ngModelChange)="updateShippingAddress('streetAddress', $event)" placeholder="Street address">
+                        </div>
+                        <div class="form-group">
+                            <label>{{ 'CHECKOUT.CITY' | translate }}</label>
+                            <input type="text" [ngModel]="shippingAddress().city" (ngModelChange)="updateShippingAddress('city', $event)" placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label>{{ 'CHECKOUT.PHONE_NUMBER' | translate }}</label>
+                            <input type="tel" [ngModel]="shippingAddress().phoneNumber" (ngModelChange)="updateShippingAddress('phoneNumber', $event)" placeholder="+20 123 456 7890">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Billing -->
+                <div class="form-section" *ngIf="currentStep() === 2">
+                    <h3 class="section-label"><i class="ri-bill-line"></i> {{ 'CHECKOUT.BILLING_ADDRESS' | translate }}</h3>
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label class="checkbox-container" style="cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" [ngModel]="sameAsShipping()" (ngModelChange)="sameAsShipping.set($event)">
+                                <span>{{ 'CHECKOUT.SAME_AS_SHIPPING' | translate }}</span>
+                            </label>
+                        </div>
+                        <ng-container *ngIf="!sameAsShipping()">
+                             <div class="form-group" [class.has-error]="showErrors() && !billingAddress().firstName.trim()">
+                                <label>{{ 'CHECKOUT.FIRST_NAME' | translate }}</label>
+                                <input type="text" [ngModel]="billingAddress().firstName" (ngModelChange)="updateBillingAddress('firstName', $event)">
+                            </div>
+                            <div class="form-group" [class.has-error]="showErrors() && !billingAddress().lastName.trim()">
+                                <label>{{ 'CHECKOUT.LAST_NAME' | translate }}</label>
+                                <input type="text" [ngModel]="billingAddress().lastName" (ngModelChange)="updateBillingAddress('lastName', $event)">
+                            </div>
+                            <div class="form-group full" [class.has-error]="showErrors() && !billingAddress().streetAddress.trim()">
+                                <label>{{ 'CHECKOUT.STREET_ADDRESS' | translate }}</label>
+                                <input type="text" [ngModel]="billingAddress().streetAddress" (ngModelChange)="updateBillingAddress('streetAddress', $event)">
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+
+                <!-- Step 3: Payment/Review -->
+                <div class="form-section" *ngIf="currentStep() === 3">
+                    <div class="order-review">
+                        <h3 class="section-label"><i class="ri-eye-line"></i> {{ 'CHECKOUT.REVIEW_ORDER' | translate }}</h3>
+                        <div class="review-items">
+                            <div class="review-item" *ngFor="let item of cartService.items(); trackBy: trackById">
+                                <img [src]="item.image | url" [alt]="item.name">
+                                <div class="review-item-info">
+                                    <span class="ri-name">{{ item.name }}</span>
+                                    <span class="ri-qty">Quantity: {{ item.quantity }}</span>
+                                </div>
+                                <span class="ri-price">{{ item.price * item.quantity | number:'1.0-0' }} {{ selectedCurrency() }}</span>
+                            </div>
+                        </div>
+
+                        <div class="review-totals">
+                            <div class="rt-row">
+                                <span>{{ 'CART.SUBTOTAL' | translate }}</span>
+                                <span>{{ cartService.totalPrice() | number:'1.0-0' }} {{ selectedCurrency() }}</span>
+                            </div>
+                            <div class="rt-divider"></div>
+                            <div class="rt-row grand">
+                                <span>{{ 'CHECKOUT.TOTAL_TO_PAY' | translate }}</span>
+                                <span>{{ grandTotal | number:'1.0-0' }} {{ selectedCurrency() }}</span>
+                            </div>
+                        </div>
+
+                        <div class="payment-method-wrap">
+                            <h4 class="pm-title"><i class="ri-bank-card-line"></i> {{ 'CHECKOUT.CHOOSE_PAYMENT' | translate }}</h4>
+                            <div class="payment-gateways-list">
+                                <label class="gateway-option" [class.selected]="selectedPaymentMethod() === 'CashOnDelivery'">
+                                    <input type="radio" name="payment" value="CashOnDelivery" [ngModel]="selectedPaymentMethod()" (ngModelChange)="selectedPaymentMethod.set($event)">
+                                    <div class="gateway-content">
+                                        <i class="ri-truck-line gateway-icon"></i>
+                                        <span class="gateway-name">{{ 'CHECKOUT.CASH_ON_DELIVERY' | translate }}</span>
+                                    </div>
+                                </label>
+                                <label class="gateway-option" *ngFor="let gw of activeGateways()" [class.selected]="selectedPaymentMethod() === gw.name">
+                                    <input type="radio" name="payment" [value]="gw.name" [ngModel]="selectedPaymentMethod()" (ngModelChange)="selectedPaymentMethod.set($event)">
+                                    <div class="gateway-content">
+                                        <i class="ri-bank-card-line gateway-icon"></i>
+                                        <span class="gateway-name">{{ gw.name }}</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Success -->
+                <div class="success-section" *ngIf="currentStep() === 4">
+                    <div class="success-animation">
+                        <div class="success-circle"><i class="ri-checkbox-circle-fill"></i></div>
+                    </div>
+                    <h2>{{ 'CHECKOUT.ORDER_SUCCESS' | translate }}</h2>
+                    <div class="success-details">
+                        <div class="detail-row">
+                            <span>Order Number</span>
+                            <strong>#{{ checkoutSuccess()?.orderNumber }}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Status</span>
+                            <span class="status-badge">{{ checkoutSuccess()?.status }}</span>
+                        </div>
+                    </div>
+                    <button class="btn-continue-shop" (click)="closeCheckout()" routerLink="/catalog">{{ 'CART.CONTINUE_SHOPPING' | translate }}</button>
+                </div>
+            </div>
+
+            <div class="modal-footer" *ngIf="currentStep() < 4">
+                <button class="btn-back" (click)="prevStep()" *ngIf="currentStep() > 1">{{ 'CHECKOUT.BACK' | translate }}</button>
+                <div class="spacer" *ngIf="currentStep() === 1"></div>
+                <button class="btn-next" (click)="nextStep()" *ngIf="currentStep() < 3">
+                    {{ 'CHECKOUT.CONTINUE' | translate }}
+                    <i class="ri-arrow-right-line"></i>
+                </button>
+                <button class="btn-place-order" (click)="placeOrder()" *ngIf="currentStep() === 3" [disabled]="isCheckingOut()">
+                    <span *ngIf="!isCheckingOut()">{{ 'CHECKOUT.PLACE_ORDER' | translate }}</span>
+                    <span *ngIf="isCheckingOut()"><i class="ri-loader-4-line spin"></i> {{ 'CHECKOUT.PROCESSING' | translate }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+>

@@ -1,0 +1,33 @@
+<div class="wishlist-modern">
+    <!-- Header with Background Graphic -->
+    <header class="wl-header">
+        <div class="wl-bg-mesh"></div>
+        <div class="container relative z-10">
+
+            <h1 class="wl-title">{{ 'WISHLIST.TITLE' | translate }}</h1>
+            <p class="wl-subtitle">{{ 'WISHLIST.SUBTITLE' | translate }}</p>
+        </div>
+    </header>
+
+    <div class="container wl-body">
+        <!-- Empty State -->
+        <div class="wl-empty-state" *ngIf="wishlistService.itemCount() === 0">
+            <div class="empty-icon"><i class="ri-heart-3-line"></i></div>
+            <h2>{{ 'WISHLIST.EMPTY' | translate }}</h2>
+            <p>{{ 'WISHLIST.EMPTY_SUB' | translate }}</p>
+            <a routerLink="/catalog" class="btn-premium primary">
+                <span>{{ 'WISHLIST.BROWSE' | translate }}</span>
+                <i class="ri-arrow-right-line"></i>
+            </a>
+        </div>
+
+        <!-- Wishlist Content -->
+        <div class="wl-controls" *ngIf="wishlistService.itemCount() > 0">
+            <span class="wl-count"><span class="highlight">{{ wishlistService.itemCount() }}</span> {{ 'COMMON.ITEMS' | translate }}</span>
+        </div>
+
+        <div class="modern-grid" *ngIf="wishlistService.itemCount() > 0">
+            <app-product-card *ngFor="let item of mappedProducts()" [product]="$any(item)" class="wl-card-wrapper"></app-product-card>
+        </div>
+    </div>
+</div>

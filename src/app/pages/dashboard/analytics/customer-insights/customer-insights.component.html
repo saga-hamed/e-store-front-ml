@@ -1,0 +1,66 @@
+<div class="insights-container">
+    <header class="page-header">
+        <div class="header-content">
+            <h1 class="page-title">{{ 'DASHBOARD_ANALYTICS.SENTIMENT_TITLE' | translate }}</h1>
+            <p class="page-subtitle">{{ 'DASHBOARD_ANALYTICS.SENTIMENT_SUB' | translate }}</p>
+        </div>
+        <button class="refresh-btn" (click)="loadData()" [class.loading]="isLoading">
+            <i class="ri-refresh-line"></i>
+        </button>
+    </header>
+
+    <div class="loading-state" *ngIf="isLoading">
+        <div class="spinner"></div>
+        <p>{{ 'DASHBOARD_ANALYTICS.LOADING' | translate }}</p>
+    </div>
+
+    <div class="insights-grid" *ngIf="!isLoading">
+        <!-- Sentiment Analysis Card -->
+        <div class="insight-card sentiment-card">
+            <div class="card-header">
+                <h3><i class="ri-chat-smile-2-line"></i> {{ 'DASHBOARD_ANALYTICS.SENTIMENT_TITLE' | translate }}</h3>
+            </div>
+            <div class="sentiment-items">
+                <div class="sentiment-item" *ngFor="let item of sentiment" [class]="item.label.toLowerCase()">
+                    <div class="item-icon">
+                        <i [class]="getSentimentIcon(item.label)"></i>
+                    </div>
+                    <div class="item-info">
+                        <div class="info-top">
+                            <span class="label">{{ item.label }}</span>
+                            <span class="percentage">{{ item.percentage | number:'1.1-1' }}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="fill" [style.width.%]="item.percentage"></div>
+                        </div>
+                        <span class="count">{{ item.count }} reviews</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Segmentation Card -->
+        <div class="insight-card segments-card">
+            <div class="card-header">
+                <h3><i class="ri-group-line"></i> {{ 'DASHBOARD_ANALYTICS.SEGMENTS_TITLE' | translate }}</h3>
+            </div>
+            <div class="segments-list">
+                <div class="segment-row" *ngFor="let seg of segments">
+                    <div class="segment-main">
+                        <h4 class="segment-name">{{ seg.segment }}</h4>
+                        <div class="segment-stats">
+                            <span class="stat"><i class="ri-user-star-line"></i> {{ seg.count }} users</span>
+                            <span class="stat"><i class="ri-money-dollar-circle-line"></i> {{ seg.averageSpent | number:'1.2-2' }} avg. spent</span>
+                        </div>
+                    </div>
+                    <div class="segment-viz">
+                        <span class="percent-label">{{ seg.percentage | number:'1.1-1' }}%</span>
+                        <div class="mini-progress">
+                            <div class="fill" [style.width.%]="seg.percentage"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

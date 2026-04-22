@@ -1,0 +1,103 @@
+<div class="dashboard-container fade-in">
+    <div class="header">
+        <div class="header-content">
+            <h1>{{ 'DASHBOARD_REVIEWS.TITLE' | translate }}</h1>
+            <p class="subtitle">{{ 'DASHBOARD_REVIEWS.SUBTITLE' | translate }}</p>
+        </div>
+        <div class="header-meta">
+            <span class="total-badge">{{ 'DASHBOARD_REVIEWS.TOTAL_REVIEWS' | translate:{count: totalCount} }}</span>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+        <div class="search-box">
+            <i class="ri-search-line"></i>
+            <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="onSearch()"
+                [placeholder]="'DASHBOARD_REVIEWS.SEARCH_PLACEHOLDER' | translate" class="search-input">
+            <button class="search-btn" (click)="onSearch()">{{ 'COMMON.SEARCH' | translate }}</button>
+        </div>
+
+        <div class="rating-filters">
+            <button class="rating-chip" [class.active]="selectedRating === null" (click)="onRatingFilter(null)">
+                {{ 'COMMON.ALL' | translate }}
+            </button>
+            <button *ngFor="let r of ratingOptions" class="rating-chip" [class.active]="selectedRating === r"
+                (click)="onRatingFilter(r)">
+                <i class="ri-star-fill"></i> {{ r }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Reviews Grid -->
+    <div class="reviews-grid" *ngIf="!isLoading && reviews.length > 0">
+        <div *ngFor="let review of reviews" class="review-card">
+            <div class="card-top">
+                <div class="user-info">
+                    <div class="avatar" *ngIf="!review.userAvatarUrl">
+                        {{ getInitials(review.userFullName) }}
+                    </div>
+                    <img *ngIf="review.userAvatarUrl" [src]="review.userAvatarUrl" [alt]="review.userFullName"
+                        class="avatar-img">
+                    <div class="user-details">
+                        <span class="user-name">{{ review.userFullName }}</span>
+                        <span class="review-date">{{ review.createdAt | date:'MMM d, y' }}</span>
+                    </div>
+                </div>
+                <div class="rating-stars">
+                    <ng-container *ngFor="let star of getStars(5); let i = index">
+                        <i class="ri-star-fill" [class.filled]="i < review.rating"></i>
+                    </ng-container>
+                    <span class="rating-num">{{ review.rating }}/5</span>
+                </div>
+            </div>
+
+            <div class="product-tag">
+                <i class="ri-box-3-line"></i>
+                <span>{{ review.productName }}</span>
+            </div>
+
+            <div class="review-body">
+                <div class="sentiment-wrap" *ngIf="review.sentimentLabel">
+                    <span class="sentiment-badge" [class]="review.sentimentLabel.toLowerCase()">
+                        {{ review.sentimentLabel }}
+                    </span>
+                    <span class="sentiment-score" *ngIf="review.sentimentScore">
+                        {{ (review.sentimentScore * 100) | number:'1.0-0' }}% confidence
+                    </span>
+                </div>
+                <h4 class="review-title">{{ review.title }}</h4>
+                <p class="review-comment">{{ review.comment }}</p>
+            </div>
+
+            <div class="card-actions">
+                <button class="btn-delete" (click)="deleteReview(review.id)">
+                    <i class="ri-delete-bin-line"></i> {{ 'COMMON.REMOVE' | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && reviews.length === 0" class="empty-state">
+        <div class="empty-icon"><i class="ri-chat-3-line"></i></div>
+        <h3>{{ 'DASHBOARD_REVIEWS.EMPTY_TITLE' | translate }}</h3>
+        <p>{{ 'DASHBOARD_REVIEWS.EMPTY_SUB' | translate }}</p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+        <button class="btn-page" [disabled]="page === 1" (click)="onPageChange(page - 1)">
+            <i class="ri-arrow-left-s-line"></i>
+        </button>
+        <span class="page-info">{{ 'COMMON.PAGE' | translate }} {{ page }} {{ 'COMMON.OF' | translate }} {{ totalPages }}</span>
+        <button class="btn-page" [disabled]="page === totalPages" (click)="onPageChange(page + 1)">
+            <i class="ri-arrow-right-s-line"></i>
+        </button>
+    </div>
+</div>

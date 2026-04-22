@@ -1,0 +1,131 @@
+<div class="home-container">
+
+  <!-- 1. HERO SECTION -->
+  <section class="section hero-section">
+    <div class="hero-carousel">
+      <!-- We use a default if carouselOffers is empty, handled in TS -->
+      <div class="carousel-item" *ngFor="let slide of carouselOffers(); let i = index" [class.active]="currentSlide() === i">
+        <div class="hero-content">
+          <span class="eyebrow">{{ slide.label || 'Electronics Store' }}</span>
+          <h1>{{ slide.title }}</h1>
+          <p>{{ slide.desc }}</p>
+          <a routerLink="/catalog" class="btn-primary">Shop Latest Tech</a>
+        </div>
+        <div class="hero-image">
+          <img [src]="slide.image | url" [alt]="slide.title">
+        </div>
+      </div>
+      
+      <div class="carousel-dots" *ngIf="carouselOffers().length > 1">
+        <span *ngFor="let s of carouselOffers(); let i = index" 
+              [class.active]="currentSlide() === i"
+              (click)="setSlide(i)"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SPECIAL OFFERS (4-Card Grid) -->
+  <section class="section offers-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="sub-title">DEALS OF THE WEEK</span>
+        <h2>Featured Hardware</h2>
+      </div>
+      <div class="offers-grid">
+        <div class="offer-card" routerLink="/catalog">
+          <div class="offer-info">
+            <span class="tag">Monitor</span>
+            <h3>Pro Displays</h3>
+            <p>4K Ultra-wide monitors for professionals.</p>
+            <a class="btn-shop-sm">View All</a>
+          </div>
+          <div class="offer-img">
+            <img src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=800" alt="Pro Monitor">
+          </div>
+        </div>
+        <div class="offer-card" routerLink="/catalog">
+          <div class="offer-info">
+            <span class="tag">Computing</span>
+            <h3>Workstation Laptops</h3>
+            <p>High-performance laptops for creators.</p>
+            <a class="btn-shop-sm">View All</a>
+          </div>
+          <div class="offer-img">
+            <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=800" alt="Laptop">
+          </div>
+        </div>
+        <div class="offer-card" routerLink="/catalog">
+          <div class="offer-info">
+            <span class="tag">Entertainment</span>
+            <h3>Gaming Gear</h3>
+            <p>Latest consoles and gaming peripherals.</p>
+            <a class="btn-shop-sm">View All</a>
+          </div>
+          <div class="offer-img">
+            <img src="https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?q=80&w=800" alt="Gaming">
+          </div>
+        </div>
+        <div class="offer-card" routerLink="/catalog">
+          <div class="offer-info">
+            <span class="tag">Accessories</span>
+            <h3>Smart Gadgets</h3>
+            <p>Wearables and smart home essentials.</p>
+            <a class="btn-shop-sm">View All</a>
+          </div>
+          <div class="offer-img">
+            <img src="https://images.unsplash.com/photo-1543512214-318c7553f230?q=80&w=800" alt="Smart Device">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. GAMING BEYOND LIMITS -->
+  <section class="section gaming-section">
+    <div class="container">
+      <div class="gaming-banner">
+        <div class="gaming-content">
+          <span class="tag">High Performance</span>
+          <h2>Gaming Beyond Limits</h2>
+          <p>Ultimate processing power for the most demanding titles.</p>
+          <a routerLink="/catalog" class="btn-primary">Shop Gaming</a>
+        </div>
+        <div class="gaming-image">
+          <img src="https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?q=80&w=1000" alt="Gaming Console">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CATEGORIES -->
+  <section class="section categories-section" *ngIf="categories().length > 0">
+    <div class="container">
+      <div class="section-header">
+        <h2>Browse by Category</h2>
+      </div>
+      <div class="categories-list">
+        <div class="category-card" *ngFor="let c of categories()" [routerLink]="['/catalog']" [queryParams]="{category: c.id}">
+          <div class="cat-img">
+            <img [src]="getCategoryImage(c.name, c.image)" [alt]="c.name">
+          </div>
+          <span class="cat-name">{{ c.name }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FEATURED PRODUCTS -->
+  <section class="section products-section" *ngIf="featuredProducts().length > 0">
+    <div class="container">
+      <div class="section-header">
+        <h2>Featured Products</h2>
+      </div>
+      <div class="product-grid">
+        <app-product-card *ngFor="let p of featuredProducts()" [product]="p"></app-product-card>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<app-loader [show]="isLoading()"></app-loader>

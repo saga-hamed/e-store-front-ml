@@ -1,0 +1,117 @@
+<div class="modal-overlay" (click)="onClose()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div class="header-info">
+                <i [class]="serviceData ? 'ri-edit-box-line' : 'ri-add-circle-line'"></i>
+                <div class="text">
+                    <h2>{{ (serviceData ? 'SERVICES_PAGE.FORM.EDIT_TITLE' : 'SERVICES_PAGE.FORM.ADD_TITLE') | translate }}</h2>
+                    <p>{{ 'SERVICES_PAGE.FORM.SUBTITLE' | translate }}</p>
+                </div>
+            </div>
+            <button class="close-btn" (click)="onClose()">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+
+        <form [formGroup]="serviceForm" (ngSubmit)="onSave()" class="modal-body">
+            <!-- Type Selection Grid -->
+            <div class="section-title">{{ 'SERVICES_PAGE.FORM.STEP1' | translate }}</div>
+            <div class="type-selection-grid">
+                @for (type of serviceTypes; track type.value) {
+                <div class="type-option" [class.selected]="serviceForm.get('type')?.value === type.value"
+                    (click)="selectType(type.value)">
+                    <i [class]="type.icon"></i>
+                    <span>{{ type.labelKey | translate }}</span>
+                </div>
+                }
+            </div>
+
+            <div class="section-title">{{ 'SERVICES_PAGE.FORM.STEP2' | translate }}</div>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>{{ 'SERVICES_PAGE.FORM.PROVIDER_NAME' | translate }}</label>
+                    <div class="input-wrapper">
+                        <i class="ri-instance-line"></i>
+                        <input type="text" formControlName="name" [placeholder]="'SERVICES_PAGE.FORM.NAME_PLACEHOLDER' | translate">
+                    </div>
+                    @if (serviceForm.get('name')?.touched && serviceForm.get('name')?.invalid) {
+                    <small class="error-msg">{{ 'SERVICES_PAGE.FORM.NAME_ERROR' | translate }}</small>
+                    }
+                </div>
+
+                <div class="form-group full">
+                    <label>{{ 'SERVICES_PAGE.FORM.LOGO' | translate }}</label>
+                    <div class="logo-upload-container">
+                        @if (logoPreview) {
+                        <div class="logo-preview">
+                            <img [src]="logoPreview" alt="Logo preview">
+                            <button type="button" class="remove-logo" (click)="removeLogo()">
+                                <i class="ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                        } @else {
+                        <label class="logo-dropzone">
+                            <input type="file" (change)="onFileChange($event)" accept="image/*" hidden>
+                            <i class="ri-upload-cloud-2-line"></i>
+                            <span>{{ 'SERVICES_PAGE.FORM.UPLOAD' | translate }}</span>
+                            <small>{{ 'SERVICES_PAGE.FORM.UPLOAD_HINT' | translate }}</small>
+                        </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ 'SERVICES_PAGE.FORM.PRIORITY' | translate }}</label>
+                    <div class="input-wrapper">
+                        <i class="ri-list-ordered"></i>
+                        <input type="number" formControlName="priority" placeholder="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ 'SERVICES_PAGE.FORM.WEIGHT' | translate }}</label>
+                    <div class="input-wrapper">
+                        <i class="ri-percent-line"></i>
+                        <input type="number" formControlName="weight" placeholder="50">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ 'SERVICES_PAGE.FORM.CURRENCIES' | translate }}</label>
+                    <div class="input-wrapper">
+                        <i class="ri-coins-line"></i>
+                        <input type="text" formControlName="supportedCurrencies" [placeholder]="'SERVICES_PAGE.FORM.CURRENCIES_HINT' | translate">
+                    </div>
+                    <small>{{ 'SERVICES_PAGE.FORM.CURRENCIES_HINT' | translate }}</small>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ 'SERVICES_PAGE.FORM.COUNTRIES' | translate }}</label>
+                    <div class="input-wrapper">
+                        <i class="ri-global-line"></i>
+                        <input type="text" formControlName="supportedCountries" [placeholder]="'SERVICES_PAGE.FORM.COUNTRIES_HINT' | translate">
+                    </div>
+                    <small>{{ 'SERVICES_PAGE.FORM.COUNTRIES_HINT' | translate }}</small>
+                </div>
+
+                <div class="form-group full">
+                    <label>{{ 'SERVICES_PAGE.FORM.SCHEMA_TITLE' | translate }}</label>
+                    <div class="input-wrapper textarea">
+                        <i class="ri-key-2-line"></i>
+                        <input type="text" formControlName="configurationKeys"
+                            placeholder="ApiKey, SecretToken, MerchantID">
+                    </div>
+                    <small>{{ 'SERVICES_PAGE.FORM.SCHEMA_HINT' | translate }}</small>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-ghost" (click)="onClose()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button type="submit" class="btn-primary" [disabled]="serviceForm.invalid">
+                    <i class="ri-save-3-line"></i>
+                    {{ (serviceData ? 'SERVICES_PAGE.FORM.UPDATE' : 'SERVICES_PAGE.FORM.REGISTER') | translate }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

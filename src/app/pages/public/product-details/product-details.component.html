@@ -1,0 +1,496 @@
+<div class="pdp-wrapper" *ngIf="product">
+
+    <!-- ── Breadcrumb (Premium Glassmorphism) ── -->
+    <nav class="pdp-breadcrumb" aria-label="Breadcrumb" data-aos="fade-down">
+        <div class="breadcrumb-container">
+            <a routerLink="/" class="crumb-home"><i class="ri-home-5-line"></i> {{ 'NAV.HOME' | translate }}</a>
+            <i class="ri-arrow-right-s-line separator"></i>
+            <a routerLink="/catalog">{{ 'NAV.SHOP' | translate }}</a>
+            <ng-container *ngIf="product?.categoryName">
+                <i class="ri-arrow-right-s-line separator"></i>
+                <a [routerLink]="['/catalog']" [queryParams]="{ category: product.categoryName }">{{
+                    product.categoryName }}</a>
+            </ng-container>
+            <i class="ri-arrow-right-s-line separator"></i>
+            <span class="active-crumb">{{ product?.name || ('COMMON.LOADING' | translate) }}</span>
+        </div>
+    </nav>
+
+    <!-- ── Main Grid Layout ───────────────────────────────── -->
+    <div class="pdp-layout-grid" *ngIf="product">
+
+        <!-- LEFT COL: Gallery & Interactive Elements -->
+        <section class="pdp-gallery-col" data-aos="fade-right">
+            <div class="gallery-sticky-wrapper">
+                <!-- Gallery Main Display -->
+                <div class="gallery-container">
+                    <div class="main-display">
+                        <!-- Badges Overlay -->
+                        <div class="badge-stack">
+                            <span class="badge featured-badge" *ngIf="product.isFeatured">
+                                <i class="ri-vip-diamond-fill"></i> {{ 'COMMON.FEATURED' | translate }}
+                            </span>
+                            <span class="badge discount-badge" *ngIf="discountPercent > 0">
+                                <i class="ri-flashlight-fill"></i> -{{ discountPercent }}%
+                            </span>
+                        </div>
+
+                        <!-- Zoom Button -->
+                        <button class="gallery-zoom-btn" (click)="openZoom()" [title]="'PRODUCT.ZOOM_IN' | translate">
+                            <i class="ri-zoom-in-2-line"></i>
+                        </button>
+
+                        <img [src]="activeImage | url" [alt]="product.name" class="display-img">
+                    </div>
+
+                    <!-- Gallery Thumbnails (Horizontal on mobile, vertical strip on desktop) -->
+                    <div class="gallery-thumbs-strip">
+                        <div class="thumb-item" *ngFor="let img of product.imagesList"
+                            [class.active]="activeImage === img" (click)="setActiveImage(img)">
+                            <img [src]="img | url" [alt]="product.name">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Promo Widget (Professional Card) -->
+                <div class="promo-premium-card" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="promo-title">
+                        <i class="ri-coupon-2-fill"></i>
+                        <span>{{ 'PRODUCT.HAVE_PROMO' | translate }}</span>
+                    </div>
+                    <div class="promo-form">
+                        <div class="promo-input-wrapper">
+                            <input type="text" [(ngModel)]="promoCode" [placeholder]="'PRODUCT.ENTER_CODE' | translate"
+                                [disabled]="isApplyingPromo" (keyup.enter)="applyPromoCode()">
+                            <button class="btn-promo-apply" (click)="applyPromoCode()"
+                                [disabled]="isApplyingPromo || !promoCode">
+                                <i class="ri-loader-3-line spin" *ngIf="isApplyingPromo"></i>
+                                <span *ngIf="!isApplyingPromo">{{ 'PRODUCT.APPLY' | translate }}</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Applied Promo Feedback -->
+                    <div class="promo-success-msg" *ngIf="appliedDiscount">
+                        <div class="msg-cnt">
+                            <i class="ri-checkbox-circle-fill"></i>
+                            <span>{{ 'PRODUCT.SAVED_AMOUNT' | translate: { value: (appliedDiscount.discountAmount |
+                                number:'1.0-0') + ' ' + ('COMMON.EGP' | translate) } }}</span>
+                        </div>
+                        <button (click)="promoCode=''; applyPromoCode()"><i class="ri-close-line"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MIDDLE COL: Detailed Info & Selection -->
+        <section class="pdp-info-col" data-aos="fade-up">
+            <div class="info-header">
+                <p class="category-tagline">{{ product.categoryName }}</p>
+                <h1 class="product-title-h1">{{ product.name }}</h1>
+
+                <!-- Advanced Rating Row -->
+                <div class="rating-row-premium">
+                    <div class="stars-group">
+                        <i *ngFor="let i of [1,2,3,4,5]"
+                            [class]="i <= product.rating ? 'ri-star-fill' : (i <= product.rating + 0.5 ? 'ri-star-half-fill' : 'ri-star-line')"></i>
+                    </div>
+                    <span class="rating-number">{{ product.rating | number:'1.1-1' }}</span>
+                    <span class="rating-divider">|</span>
+                    <button class="reviews-count-btn" (click)="scrollToReviews()">
+                        {{ product.reviewsCount }} {{ 'PRODUCT.REVIEWS' | translate }}
+                    </button>
+                </div>
+
+                <!-- Live Social Indicators -->
+                <div class="social-indicator-strip">
+                    <div class="indicator viewing" *ngIf="product.viewCount > 0">
+                        <div class="pulse-icon"></div>
+                        <span>{{ product.viewCount }} {{ 'PRODUCT.VIEWING_NOW' | translate }}</span>
+                    </div>
+                    <div class="indicator sold" *ngIf="product.totalSold > 0">
+                        <i class="ri-fire-fill"></i>
+                        <span>{{ product.totalSold }} {{ 'PRODUCT.SOLD_IN_24H' | translate }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price & Offers Card -->
+            <div class="price-offer-card">
+                <div class="main-price-row">
+                    <div class="price-display">
+                        <span class="currency">{{ 'COMMON.EGP' | translate }}</span>
+                        <span class="amount" [class.has-promo]="appliedDiscount">{{ (appliedDiscount ?
+                            appliedDiscount.finalAmount : product.price) | number:'1.0-0' }}</span>
+                    </div>
+                    <div class="promo-badge-stack" *ngIf="appliedDiscount">
+                        <span class="tag-label"><i class="ri-coupon-3-fill"></i> {{ 'PRODUCT.PROMO_APPLIED' | translate
+                            }}</span>
+                    </div>
+                </div>
+
+                <div class="old-price-row" *ngIf="product.oldPrice || appliedDiscount">
+                    <span class="was-text">{{ 'PRODUCT.WAS' | translate }}</span>
+                    <span class="old-amount">{{ (appliedDiscount ? product.price : product.oldPrice) | number:'1.0-0'
+                        }}</span>
+                    <span class="save-badge">-{{ discountPercent }}%</span>
+                </div>
+
+                <div class="price-notice">
+                    <i class="ri-information-line"></i>
+                    <span>{{ 'PRODUCT.PRICE_VAT_INC' | translate }}</span>
+                </div>
+            </div>
+
+            <!-- Variant & Configuration Section -->
+            <div class="configuration-section" *ngIf="product.variants?.length > 0">
+                <div class="section-label">
+                    <span>{{ 'PRODUCT.CHOOSE_VARIATION' | translate }}</span>
+                    <strong *ngIf="selectedVariant">{{ selectedVariant.name }}</strong>
+                </div>
+                <div class="variants-grid-premium">
+                    <div class="variant-card" *ngFor="let v of product.variants"
+                        [class.selected]="selectedVariant?.id === v.id" (click)="selectVariant(v)">
+                        <div class="v-preview" *ngIf="v.imageUrl">
+                            <img [src]="v.imageUrl | url" [alt]="v.name">
+                        </div>
+                        <div class="v-info">
+                            <span class="v-name">{{ v.name }}</span>
+                            <span class="v-price-diff" *ngIf="v.price > product.price">+ {{ (v.price - product.price) |
+                                number:'1.0-0' }} {{ 'COMMON.EGP' | translate }}</span>
+                        </div>
+                        <div class="selected-check" *ngIf="selectedVariant?.id === v.id">
+                            <i class="ri-checkbox-circle-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main CTA Actions Area -->
+            <div class="purchase-actions-box">
+                <div class="quantity-selector-premium">
+                    <button class="qty-btn" (click)="changeQuantity(-1)" [disabled]="quantity <= 1"><i
+                            class="ri-subtract-line"></i></button>
+                    <span class="qty-input">{{ quantity }}</span>
+                    <button class="qty-btn" (click)="changeQuantity(1)"><i class="ri-add-line"></i></button>
+                </div>
+
+                <button class="btn-add-to-cart-premium" [class.loading]="isAddingToCart" [class.success]="cartAdded"
+                    [disabled]="product.stockLevel === 0 || isAddingToCart" (click)="addToCart()">
+                    <i class="ri-shopping-cart-2-fill" *ngIf="!isAddingToCart && !cartAdded"></i>
+                    <i class="ri-loader-4-line spin-icon" *ngIf="isAddingToCart"></i>
+                    <i class="ri-checkbox-circle-line" *ngIf="cartAdded"></i>
+                    <span>{{ cartAdded ? ('PRODUCT.ADDED' | translate) : (isAddingToCart ? ('PRODUCT.ADDING' |
+                        translate) : ('PRODUCT.ADD_TO_CART' | translate)) }}</span>
+                </button>
+            </div>
+
+            <!-- Stock & Wishlist Utilities -->
+            <div class="utilities-row-premium">
+                <div class="stock-status-pill"
+                    [class]="product.stockLevel > 10 ? 'in' : (product.stockLevel > 0 ? 'low' : 'out')">
+                    <div class="status-dot"></div>
+                    <span *ngIf="product.stockLevel > 10">{{ 'PRODUCT.IN_STOCK' | translate }}</span>
+                    <span *ngIf="product.stockLevel > 0 && product.stockLevel <= 10">{{ 'PRODUCT.LOW_STOCK' | translate:
+                        { value: product.stockLevel } }}</span>
+                    <span *ngIf="product.stockLevel === 0">{{ 'PRODUCT.OUT_OF_STOCK' | translate }}</span>
+                </div>
+
+                <div class="util-btns">
+                    <button class="btn-util wish" [class.active]="wishlistService.isInWishlist(product.id)"
+                        (click)="toggleWishlist()">
+                        <i
+                            [class]="wishlistService.isInWishlist(product.id) ? 'ri-heart-3-fill' : 'ri-heart-3-line'"></i>
+                        <span>{{ 'PRODUCT.WISHLIST' | translate }}</span>
+                    </button>
+                    <button class="btn-util share" (click)="shareProduct()">
+                        <i class="ri-share-forward-2-line"></i>
+                        <span>{{ 'PRODUCT.SHARE' | translate }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Trust Feature Strip -->
+            <div class="trust-features-premium">
+                <div class="feature-item">
+                    <div class="f-icon"><i class="ri-shield-check-fill"></i></div>
+                    <div class="f-text">
+                        <strong>{{ 'PRODUCT.SECURE_CHECKOUT' | translate }}</strong>
+                        <span>{{ 'PRODUCT.TRUSTED_PAYMENT' | translate }}</span>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="f-icon"><i class="ri-truck-fill"></i></div>
+                    <div class="f-text">
+                        <strong>{{ 'HOME.FREE_SHIPPING' | translate }}</strong>
+                        <span>{{ 'PRODUCT.ORDERS_OVER' | translate }}</span>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="f-icon"><i class="ri-refresh-line"></i></div>
+                    <div class="f-text">
+                        <strong>{{ 'PRODUCT.EASY_RETURNS' | translate }}</strong>
+                        <span>{{ 'PRODUCT.30_DAYS_RETURN' | translate }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COL: Summary & Urgency (Sticky) -->
+        <aside class="pdp-summary-col">
+            <div class="sticky-summary-card" data-aos="fade-left">
+                <div class="urgency-banner" *ngIf="product.stockLevel > 0 && product.stockLevel <= 5">
+                    <i class="ri-alarm-warning-fill"></i>
+                    <span>{{ 'PRODUCT.HURRY_LOW_STOCK' | translate: { value: product.stockLevel } }}</span>
+                </div>
+
+                <div class="summary-delivery-box">
+                    <div class="delivery-header">
+                        <i class="ri-map-pin-2-fill"></i>
+                        <span> {{ 'PRODUCT.DELIVERY_TO' | translate }} <strong>{{ 'COMMON.EGYPT' | translate
+                                }}</strong></span>
+                    </div>
+                    <div class="delivery-time">
+                        <div class="time-main">
+                            <i class="ri-truck-line"></i>
+                            <span> {{ 'PRODUCT.FREE_DELIVERY' | translate }} <strong>{{ deliveryDateString
+                                    }}</strong></span>
+                        </div>
+                        <div class="order-cutoff" *ngIf="countdownTimer && product.stockLevel > 0">
+                            <p> {{ 'PRODUCT.ORDER_WITHIN' | translate }} <span class="highlight">{{ countdownTimer
+                                    }}</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-footer">
+                    <div class="seller-line">
+                        <span class="lbl"> {{ 'PRODUCT.SOLD_BY' | translate }}:</span>
+                        <span class="val"> {{ 'PRODUCT.ELITE_STORE' | translate }} </span>
+                        <i class="ri-checkbox-circle-fill verified-icon"></i>
+                    </div>
+                    <div class="sku-line" *ngIf="selectedVariant?.sku">
+                        <span class="lbl">{{ 'PRODUCT.SKU' | translate }}:</span>
+                        <span class="val">{{ selectedVariant.sku }}</span>
+                    </div>
+                </div>
+
+                <!-- Sticky Quick Price -->
+                <div class="sticky-bottom-price">
+                    <div class="price-stack">
+                        <span class="s-amt">{{ (appliedDiscount ? appliedDiscount.finalAmount : product.price) |
+                            number:'1.0-0' }}</span>
+                        <span class="s-cur">{{ 'COMMON.EGP' | translate }}</span>
+                    </div>
+                    <button class="btn-sticky-buy" (click)="addToCart()" [disabled]="product.stockLevel === 0">
+                        {{ 'PRODUCT.BUY_NOW' | translate }}
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ── Secondary Sections: Tabs / Specifications ── -->
+    <section class="pdp-tabs-section-v2" data-aos="fade-up">
+        <div class="tabs-nav-premium">
+            <button class="tab-premium-btn" [class.selected]="activeTab === 'details'" (click)="setTab('details')">
+                <i class="ri-layout-grid-line"></i> {{ 'PRODUCT.OVERVIEW' | translate }}
+            </button>
+            <button class="tab-premium-btn" [class.selected]="activeTab === 'specs'" (click)="setTab('specs')"
+                *ngIf="product.attributes?.length > 0">
+                <i class="ri-list-settings-line"></i> {{ 'PRODUCT.SPECIFICATIONS' | translate }}
+            </button>
+        </div>
+
+        <div class="tab-content-premium">
+            <!-- Overview Tab -->
+            <div class="tab-pane content-overview" *ngIf="activeTab === 'details'">
+                <div class="overview-grid">
+                    <div class="overview-text">
+                        <h2 class="section-title-premium">{{ 'PRODUCT.ABOUT_PRODUCT' | translate }}</h2>
+                        <div class="content-body" [innerHTML]="product.description"></div>
+
+                        <div class="highlights-grid-premium" *ngIf="product.attributes?.length > 0">
+                            <div class="h-item" *ngFor="let attr of product.attributes | slice:0:4">
+                                <div class="h-icon"><i class="ri-checkbox-multiple-blank-fill"></i></div>
+                                <div class="h-data">
+                                    <strong>{{ $any(attr).attributeName }}</strong>
+                                    <span>{{ $any(attr).value }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overview-visual" *ngIf="product.imagesList[1]">
+                        <div class="visual-card">
+                            <img [src]="product.imagesList[1] | url" [alt]="product.name">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Specifications Tab -->
+            <div class="tab-pane content-specs" *ngIf="activeTab === 'specs'">
+                <h2 class="section-title-premium">{{ 'PRODUCT.TECHNICAL_DETAILS' | translate }}</h2>
+                <div class="specs-table-premium">
+                    <div class="spec-row-premium" *ngFor="let attr of product.attributes">
+                        <span class="label-col">{{ $any(attr).attributeName }}</span>
+                        <span class="value-col">{{ $any(attr).value }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Customer Experience: Reviews ── -->
+    <section class="pdp-reviews-section-v2" #reviewsSection>
+        <div class="reviews-header-v2" data-aos="fade-up">
+            <h2 class="section-title-premium center">
+                <i class="ri-message-3-fill"></i>
+                {{ 'PRODUCT.CUSTOMER_REVIEWS' | translate }}
+            </h2>
+        </div>
+
+        <div class="reviews-content-v2">
+            <!-- Left Sidebar -->
+            <div class="reviews-sidebar" data-aos="fade-right">
+                <div class="rating-summary-global">
+                    <div class="score-big">{{ product.rating | number:'1.1-1' }}</div>
+                    <div class="score-meta">
+                        <div class="stars-static">
+                            <i *ngFor="let i of [1,2,3,4,5]" [style.color]="i <= product.rating ? '#ffb300' : '#e2e8f0'" class="ri-star-fill"></i>
+                        </div>
+                        <span>{{ 'PRODUCT.BASED_ON' | translate }} {{ reviews.length }} {{ 'PRODUCT.REVIEWS_LOWER' | translate }}</span>
+                    </div>
+                </div>
+
+                <!-- Review Input Card -->
+                <div class="review-compose-card">
+                    <h3>{{ 'PRODUCT.SHARE_YOUR_THOUGHTS' | translate }}</h3>
+                    <p>{{ 'PRODUCT.REVIEW_INVITE' | translate }}</p>
+                    <div class="compose-form">
+                        <div class="star-rating-input">
+                            <i *ngFor="let i of [1,2,3,4,5]"
+                                [class]="i <= newReview.rating ? 'ri-star-fill active' : 'ri-star-line'"
+                                (click)="newReview.rating = i"></i>
+                        </div>
+                        <input type="text" [(ngModel)]="newReview.title"
+                            [placeholder]="'PRODUCT.REVIEW_SUBJECT' | translate" class="compose-input">
+                        <textarea [(ngModel)]="newReview.comment" [placeholder]="'PRODUCT.REVIEW_BODY' | translate" rows="4"
+                            class="compose-input"></textarea>
+                        <button class="btn-submit-review-premium" (click)="submitReview()" [disabled]="isSubmittingReview">
+                            <i class="ri-send-plane-2-fill"></i>
+                            <span>{{ isSubmittingReview ? ('PRODUCT.POSTING' | translate) : ('PRODUCT.POST_REVIEW' | translate) }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Feed -->
+            <div class="reviews-feed-v2">
+                <div class="feed-header-meta">
+                    <span>{{ 'PRODUCT.SHOWING' | translate }} {{ reviews.length }} {{ 'PRODUCT.REVIEWS' | translate
+                        }}</span>
+                </div>
+
+                <div class="review-item-premium" *ngFor="let rev of reviews" data-aos="fade-up">
+                    <div class="rev-user-col">
+                        <div class="rev-avatar">{{ rev.userFullName?.charAt(0) || 'U' }}</div>
+                        <div class="rev-user-info">
+                            <strong>{{ rev.userFullName || ('PRODUCT.GUEST_USER' | translate) }}</strong>
+                            <span>{{ rev.createdAt | date:'mediumDate' }}</span>
+                        </div>
+                        <div class="rev-verified-badge"><i class="ri-checkbox-circle-fill"></i> Verified Buyer</div>
+                    </div>
+                    <div class="rev-content-col">
+                        <div class="rev-star-strip">
+                            <i *ngFor="let i of [1,2,3,4,5]" [style.color]="i <= rev.rating ? '#ffb300' : '#e2e8f0'"
+                                class="ri-star-fill"></i>
+                        </div>
+                        <h4 class="rev-title-small">{{ rev.title }}</h4>
+                        <p class="rev-text">{{ rev.comment }}</p>
+                    </div>
+                </div>
+
+                <div class="no-reviews-state" *ngIf="reviews.length === 0">
+                    <i class="ri-chat-smile-2-line"></i>
+                    <p>{{ 'PRODUCT.NO_REVIEWS_YET' | translate }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── AI Powered Recommendations ── -->
+    <section class="pdp-recommendations-v2" *ngIf="coPurchaseRecommendations.length > 0">
+        <div class="rec-header-premium" data-aos="fade-up">
+            <h2 class="section-title-premium">
+                <i class="ri-magic-line"></i>
+                {{ 'PRODUCT.FREQUENTLY_BOUGHT' | translate }}
+            </h2>
+            <p>{{ 'PRODUCT.BOUGHT_TOGETHER_DESC' | translate }}</p>
+        </div>
+        <div class="recommendations-grid-premium">
+            <div class="rec-card-premium" *ngFor="let rp of coPurchaseRecommendations"
+                [routerLink]="['/product', rp.slug]" data-aos="zoom-in">
+                <div class="rec-img-box">
+                    <img [src]="rp.imageUrl | url" [alt]="rp.name">
+                    <span class="rec-tag">{{ 'PRODUCT.AI_RECOMMENDED' | translate }}</span>
+                </div>
+                <div class="rec-info-box">
+                    <h3>{{ rp.name }}</h3>
+                    <div class="rec-price-row">
+                        <span class="rec-amt">{{ rp.minPrice | number:'1.0-0' }}</span>
+                        <span class="rec-cur">{{ 'COMMON.EGP' | translate }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Mobile Action Floating Bar ───────────────────── -->
+    <div class="mobile-floating-bar-premium" *ngIf="product">
+        <div class="mob-info-col">
+            <span class="mob-title">{{ product.name }}</span>
+            <div class="mob-price-row">
+                <span class="mob-amt">{{ (appliedDiscount ? appliedDiscount.finalAmount : product.price) |
+                    number:'1.0-0' }}</span>
+                <span class="mob-cur">{{ 'COMMON.EGP' | translate }}</span>
+            </div>
+        </div>
+        <button class="btn-mob-buy-premium" (click)="addToCart()" [disabled]="product.stockLevel === 0">
+            <i class="ri-shopping-cart-fill"></i>
+            <span>{{ 'PRODUCT.ADD' | translate }}</span>
+        </button>
+    </div>
+
+</div>
+
+<!-- ── Professional Zoom Modal (Retained but Refined) ────────────────────── -->
+<div class="zoom-backdrop-premium" *ngIf="isZoomOpen" (click)="closeZoom()">
+    <div class="zoom-modal-premium" (click)="$event.stopPropagation()" (mousedown)="onZoomMouseDown($event)"
+        (mousemove)="onZoomMouseMove($event)" (mouseup)="onZoomMouseUp()" (mouseleave)="onZoomMouseUp()"
+        (wheel)="onZoomWheel($event)">
+
+        <div class="zoom-header-premium">
+            <span class="zoom-ratio">{{ (zoomLevel * 100) | number:'1.0-0' }}%</span>
+            <div class="zoom-controls-premium">
+                <button (click)="zoomIn()"><i class="ri-zoom-in-line"></i></button>
+                <button (click)="zoomOut()" [disabled]="zoomLevel <= 1"><i class="ri-zoom-out-line"></i></button>
+                <button class="zoom-close-btn" (click)="closeZoom()"><i class="ri-close-line"></i></button>
+            </div>
+        </div>
+
+        <div class="zoom-stage">
+            <img [src]="activeImage | url" [alt]="product?.name"
+                [style.transform]="'scale(' + zoomLevel + ') translate(' + zoomTranslateX + 'px, ' + zoomTranslateY + 'px)'"
+                draggable="false">
+        </div>
+
+        <div class="zoom-footer-premium">
+            <div class="zoom-strip-premium">
+                <div class="z-thumb" *ngFor="let img of product?.imagesList" [class.active]="activeImage === img"
+                    (click)="setActiveImage(img); zoomLevel = 1; zoomTranslateX = 0; zoomTranslateY = 0;">
+                    <img [src]="img | url" [alt]="product?.name">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

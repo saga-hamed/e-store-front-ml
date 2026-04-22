@@ -1,0 +1,48 @@
+<div class="modal-overlay" (click)="onClose()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div class="header-info">
+                <i class="ri-terminal-box-line"></i>
+                <div class="text">
+                    <h2>{{ 'SERVICES_PAGE.SETUP.TITLE' | translate }} {{ serviceName }}</h2>
+                    <p>{{ 'SERVICES_PAGE.SETUP.SUBTITLE' | translate }}</p>
+                </div>
+            </div>
+            <button class="close-btn" (click)="onClose()">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+
+        <form [formGroup]="configForm" (ngSubmit)="onSave()" class="modal-body">
+            <div class="setup-notice">
+                <i class="ri-shield-keyhole-line"></i>
+                <span>{{ 'SERVICES_PAGE.SETUP.NOTICE' | translate }}</span>
+            </div>
+
+            <div class="form-container" formArrayName="fields">
+                @for (field of configFields; track $index) {
+                <div [formGroupName]="$index" class="form-group config-field">
+                    <label>
+                        {{ field.get('key')?.value }}
+                        @if (field.get('value')?.invalid && field.get('value')?.touched) {
+                        <span class="required-badge">{{ 'SERVICES_PAGE.SETUP.REQUIRED' | translate }}</span>
+                        }
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="ri-key-line"></i>
+                        <input type="text" formControlName="value" [placeholder]="('SERVICES_PAGE.SETUP.PLACEHOLDER' | translate) + ' ' + field.get('key')?.value">
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-ghost" (click)="onClose()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button type="submit" class="btn-primary" [disabled]="configForm.invalid">
+                    <i class="ri-checkbox-circle-line"></i>
+                    {{ 'SERVICES_PAGE.SETUP.APPLY' | translate }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

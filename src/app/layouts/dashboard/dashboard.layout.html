@@ -1,0 +1,190 @@
+<div class="dashboard-container" [class.collapsed]="isSidebarCollapsed()" [class.mobile-open]="isMobileSidebarOpen()"
+    [attr.dir]="(langService.currentLang() === 'ar' ? 'rtl' : 'ltr')">
+
+    <!-- 💎 Minimal Mobile Trigger (Floating Elite) -->
+    <button class="mobile-logic-trigger" (click)="toggleMobileSidebar()">
+        <i class="ri-menu-2-fill"></i>
+    </button>
+
+    <div class="mobile-backdrop" *ngIf="isMobileSidebarOpen()" (click)="closeMobileSidebar()"></div>
+
+    <!-- Professional Sidebar -->
+    <aside class="sidebar">
+        <!-- 👤 Header as Profile Hub -->
+        <div class="sidebar-header profile-mode">
+            <div class="header-profile-card">
+                <div class="p-avatar">AD</div>
+                <div class="p-info">
+                    <span class="p-name">{{ 'NAVBAR.ADMINISTRATOR' | translate }}</span>
+                    <span class="p-role">{{ 'NAVBAR.SYSTEM_ROOT' | translate }}</span>
+                </div>
+            </div>
+
+            <button class="toggle-btn edge-toggle" (click)="toggleSidebar()" [title]="'DASHBOARD.TOGGLE' | translate">
+                <i [class]="isSidebarCollapsed() ? 'ri-arrow-right-s-line' : 'ri-arrow-left-s-line'"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <!-- Central Intelligence -->
+            <div class="nav-group">
+                <div class="group-label">{{ 'DASHBOARD.MAIN' | translate }}</div>
+
+                <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+                    class="nav-item" (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-dashboard-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.DASHBOARD' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/analytics/overview" routerLinkActive="active" class="nav-item ai-h"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-brain-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.AI_ANALYTICS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/analytics/insights" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-user-star-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.CUSTOMER_INSIGHTS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/analytics/health" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-pulse-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.SYSTEM_HEALTH' | translate }}</span>
+                </a>
+            </div>
+
+            <!-- Commerce Core -->
+            <div class="nav-group">
+                <div class="group-label">{{ 'DASHBOARD.PRODUCTS' | translate }}</div>
+
+                <a routerLink="/dashboard/orders" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-shopping-cart-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.ORDERS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/products" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-shopping-bag-3-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.PRODUCTS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/categories" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-folder-reduce-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.CATEGORIES' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/collections" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-stack-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.COLLECTIONS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/product-attributes" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-list-settings-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.ATTRIBUTES' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/product-reviews" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-star-smile-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.REVIEWS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/products-analytics" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-bar-chart-box-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.PRODUCT_STATS' | translate }}</span>
+                </a>
+            </div>
+
+            <!-- Marketing Engine -->
+            <div class="nav-group">
+                <div class="group-label">{{ 'DASHBOARD.MARKETING' | translate }}</div>
+
+                <a routerLink="/dashboard/promotions" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-percent-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.PROMOTIONS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/newsletter" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-mail-send-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.NEWSLETTER' | translate }}</span>
+                </a>
+            </div>
+
+            <!-- Ecosystem -->
+            <div class="nav-group">
+                <div class="group-label">{{ 'DASHBOARD.SUPPORT' | translate }}</div>
+
+                <a routerLink="/dashboard/users" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-group-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.USERS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/support-tickets" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-customer-service-2-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.SUPPORT_TICKETS' | translate }}</span>
+                </a>
+
+                <a routerLink="/dashboard/faqs" routerLinkActive="active" class="nav-item"
+                    (click)="closeMobileSidebar()">
+                    <div class="icon"><i class="ri-question-answer-fill"></i></div>
+                    <span class="label">{{ 'DASHBOARD.FAQS' | translate }}</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- ⚓ Super-Compact Fixed Footer (Elite Icons Only) -->
+        <div class="sidebar-footer-fixed compact-mode">
+            <div class="fixed-actions-row">
+                <!-- Theme -->
+                <button class="fixed-icon-btn" (click)="themeService.toggleTheme()" [title]="'NAVBAR.SWITCH_THEME' | translate">
+                    <i [class]="themeService.currentTheme === 'light' ? 'ri-moon-line' : 'ri-sun-line'"></i>
+                </button>
+
+                <!-- Language -->
+                <div class="fixed-icon-btn lang-hub">
+                    <i class="ri-global-line"></i>
+                    <div class="lang-dropdown-mini">
+                        <button [class.active]="langService.currentLang() === 'en'" (click)="langService.setLanguage('en')">EN</button>
+                        <button [class.active]="langService.currentLang() === 'ar'" (click)="langService.setLanguage('ar')">AR</button>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <a routerLink="/dashboard/store-settings" class="fixed-icon-btn" (click)="closeMobileSidebar()" [title]="'DASHBOARD.STORE_SETTINGS' | translate">
+                    <i class="ri-settings-5-line"></i>
+                </a>
+
+                <!-- Home -->
+                <a routerLink="/" class="fixed-icon-btn portal" (click)="closeMobileSidebar()" [title]="'DASHBOARD.BACK_TO_SITE' | translate">
+                    <i class="ri-home-4-line"></i>
+                </a>
+
+                <!-- Logout -->
+                <button (click)="logout()" class="fixed-icon-btn logout" [title]="'NAVBAR.LOGOUT' | translate">
+                    <i class="ri-shut-down-line"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Content Gateway -->
+    <div class="main-wrapper">
+        <main class="content-area">
+            <header class="content-dynamic-header">
+                <h1 class="page-title-elite">{{ 'NAVBAR.DASHBOARD' | translate }}</h1>
+                <div class="breadcrumb-mini">Enterprise ML / Analytics</div>
+            </header>
+            <router-outlet></router-outlet>
+        </main>
+    </div>

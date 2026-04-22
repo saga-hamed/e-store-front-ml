@@ -1,0 +1,173 @@
+@use '../../../../styles/variables' as *;
+
+.not-found-wrapper {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  z-index: 10000;
+  transition: background 0.5s ease;
+
+  &.dark {
+    background: #0f111a;
+    .content-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+    }
+    .text-404 { fill: #fff; text-shadow: 0 0 30px rgba(99, 102, 241, 0.5); }
+    .description { color: rgba(255, 255, 255, 0.6); }
+  }
+
+  .blur-bg-1, .blur-bg-2 {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.2;
+    z-index: -1;
+    animation: move-bg 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .blur-bg-1 { background: linear-gradient(135deg, #6366f1, #a855f7); top: -200px; left: -100px; }
+  .blur-bg-2 { background: linear-gradient(135deg, #ec4899, #f97316); bottom: -200px; right: -100px; animation-delay: -10s; }
+
+  @keyframes move-bg {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(100px, 100px) scale(1.2); }
+  }
+
+  .content-card {
+    position: relative;
+    width: 650px;
+    padding: 60px 40px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 40px;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.05);
+    text-align: center;
+    transition: all 0.5s ease;
+    animation: slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+
+    @media (max-width: 768px) {
+      width: 90%;
+      padding: 40px 20px;
+    }
+  }
+
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animation-section {
+    height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+
+    .error-svg {
+      width: 100%; height: 100%;
+      
+      .text-404 {
+        font-size: 15rem;
+        font-weight: 900;
+        fill: #0f172a;
+        opacity: 0.1;
+        letter-spacing: -5px;
+        transition: 0.5s;
+      }
+
+      .floating-circle {
+        fill: url(#grad1);
+        opacity: 0.6;
+      }
+      .c1 { animation: float 6s infinite ease-in-out; }
+      .c2 { animation: float 8s infinite ease-in-out -2s; }
+      .c3 { animation: float 5s infinite ease-in-out -4s; }
+
+      .deco-path {
+        fill: none;
+        stroke: url(#grad1);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 200;
+        animation: draw 10s infinite linear;
+      }
+    }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1.0); }
+    50% { transform: translateY(-30px) scale(1.1); }
+  }
+
+  @keyframes draw {
+    0% { stroke-dashoffset: 400; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  .text-section {
+    .glitch-text {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #1e293b;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+      line-height: 1.2;
+      
+      :host-context([dir="rtl"]) & {
+        font-family: 'Outfit', sans-serif;
+      }
+      
+      :host-context([data-theme="dark"]) & { color: #fff; }
+
+      @media (max-width: 768px) { font-size: 2.2rem; }
+    }
+
+    .description {
+      font-size: 1.1rem;
+      color: #64748b;
+      margin-bottom: 40px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+  }
+
+  .action-buttons {
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      color: #fff;
+      padding: 16px 36px;
+      border-radius: 100px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+      i { font-size: 1.4rem; }
+
+      &:hover {
+        transform: translateY(-5px) scale(1.03);
+        box-shadow: 0 15px 40px rgba(99, 102, 241, 0.6);
+      }
+      
+      &:active { transform: scale(0.98); }
+    }
+  }
+}
+
+:host-context([dir="rtl"]) {
+  .description { text-align: center; }
+  .btn-home i { order: 2; }
+}

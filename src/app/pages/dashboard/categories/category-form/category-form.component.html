@@ -1,0 +1,127 @@
+<div class="dashboard-container fade-in">
+    <div class="header">
+        <div class="title-section">
+            <h1>{{ (isEditing ? 'DASHBOARD_CATEGORIES.EDIT_CATEGORY' : 'DASHBOARD_CATEGORIES.CREATE_TITLE') | translate }}</h1>
+            <p>{{ (isEditing ? 'DASHBOARD_CATEGORIES.EDIT_SUB' : 'DASHBOARD_CATEGORIES.CREATE_SUB') | translate }}</p>
+        </div>
+        <a routerLink="/dashboard/categories" class="btn-secondary">
+            <i class="ri-arrow-left-line"></i> {{ 'DASHBOARD_CATEGORIES.BACK_TO_LIST' | translate }}
+        </a>
+    </div>
+
+    <div class="form-layout">
+        <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="main-form">
+            <div class="form-grid">
+                <!-- Basic Info Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <i class="ri-information-line"></i>
+                        <h3>{{ 'DASHBOARD_PRODUCTS.BASIC_INFO' | translate }}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="name">{{ 'DASHBOARD_CATEGORIES.NAME_LABEL' | translate }}</label>
+                            <input type="text" id="name" formControlName="name" [placeholder]="'DASHBOARD_CATEGORIES.NAME_PLACEHOLDER' | translate"
+                                (input)="generateSlug()" [class.error]="isInvalid('name')">
+                            <small *ngIf="isInvalid('name')" class="error-msg">{{ 'DASHBOARD_CATEGORIES.NAME_REQUIRED' | translate }}</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="slug">{{ 'DASHBOARD_CATEGORIES.SLUG_LABEL' | translate }}</label>
+                            <div class="slug-input-wrapper">
+                                <span class="prefix">/category/</span>
+                                <input type="text" id="slug" formControlName="slug" placeholder="smartphones"
+                                    [class.error]="isInvalid('slug')">
+                            </div>
+                            <small *ngIf="isInvalid('slug')" class="error-msg">{{ 'COMMON.REQUIRED_FIELD' | translate }}</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">{{ 'DASHBOARD_CATEGORIES.DESCRIPTION_LABEL' | translate }}</label>
+                            <textarea id="description" formControlName="description" rows="4"
+                                [placeholder]="'DASHBOARD_CATEGORIES.DESCRIPTION_PLACEHOLDER' | translate"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hierarchy & Media Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <i class="ri-node-tree"></i>
+                        <h3>{{ 'DASHBOARD_CATEGORIES.HIERARCHY_MEDIA' | translate }}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="parentCategoryId">{{ 'DASHBOARD_CATEGORIES.PARENT_LABEL' | translate }}</label>
+                            <select id="parentCategoryId" formControlName="parentCategoryId">
+                                <option [ngValue]="null">{{ 'DASHBOARD_CATEGORIES.ROOT_CATEGORY' | translate }}</option>
+                                <option *ngFor="let cat of parentCategories" [ngValue]="cat.id">
+                                    {{ cat.name }}
+                                </option>
+                            </select>
+                            <small class="helper-text">{{ 'DASHBOARD_CATEGORIES.PARENT_HELPER' | translate }}</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="displayOrder">{{ 'DASHBOARD_CATEGORIES.ORDER_LABEL' | translate }}</label>
+                            <input type="number" id="displayOrder" formControlName="displayOrder" min="0">
+                            <small class="helper-text">{{ 'DASHBOARD_CATEGORIES.ORDER_HELPER' | translate }}</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image">{{ 'DASHBOARD_CATEGORIES.IMAGE_LABEL' | translate }}</label>
+                            <div class="image-upload-wrapper">
+                                <div class="upload-controls">
+                                    <input type="file" id="image" (change)="onFileSelected($event)" accept="image/*"
+                                        class="file-input">
+                                    <label for="image" class="file-label">
+                                        <i class="ri-upload-2-line"></i>
+                                        <span>{{ 'DASHBOARD_CATEGORIES.CHOOSE_FILE' | translate }}</span>
+                                    </label>
+                                </div>
+                                <div class="preview-box"
+                                    [class.has-image]="imagePreview || categoryForm.get('imageUrl')?.value">
+                                    <img [src]="imagePreview || getImageUrl(categoryForm.get('imageUrl')?.value)"
+                                        *ngIf="imagePreview || categoryForm.get('imageUrl')?.value" alt="Preview">
+                                    <div class="no-image" *ngIf="!imagePreview && !categoryForm.get('imageUrl')?.value">
+                                        <i class="ri-image-line"></i>
+                                        <span>{{ 'DASHBOARD_CATEGORIES.NO_IMAGE' | translate }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEO Section -->
+                <div class="form-card full-width">
+                    <div class="card-header">
+                        <i class="ri-search-line"></i>
+                        <h3>{{ 'DASHBOARD_CATEGORIES.SEO_METADATA' | translate }}</h3>
+                    </div>
+                    <div class="card-body seo-grid">
+                        <div class="form-group">
+                            <label for="metaTitle">{{ 'DASHBOARD_PRODUCTS.META_TITLE' | translate }}</label>
+                            <input type="text" id="metaTitle" formControlName="metaTitle"
+                                [placeholder]="'DASHBOARD_PRODUCTS.META_TITLE' | translate">
+                        </div>
+                        <div class="form-group">
+                            <label for="metaDescription">{{ 'DASHBOARD_PRODUCTS.META_DESC' | translate }}</label>
+                            <textarea id="metaDescription" formControlName="metaDescription" rows="2"
+                                [placeholder]="'DASHBOARD_PRODUCTS.META_DESC' | translate"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" routerLink="/dashboard/categories" class="btn-cancel">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button type="submit" class="btn-submit" [disabled]="categoryForm.invalid || isLoading">
+                    <i class="ri-save-line" *ngIf="!isLoading"></i>
+                    <span class="spinner" *ngIf="isLoading"></span>
+                    {{ isLoading ? ('COMMON.SAVING' | translate) + '...' : ((isEditing ? 'DASHBOARD_CATEGORIES.UPDATE_BTN' : 'DASHBOARD_CATEGORIES.CREATE_BTN') | translate) }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+<div class="categories-page">
+    <!-- Hero Section -->
+    <section class="premium-hero">
+        <div class="hero-bg">
+            <div class="glow-sphere s1"></div>
+            <div class="glow-sphere s2"></div>
+        </div>
+        <div class="container hero-content">
+            <span class="eyebrow" data-aos="fade-up">{{ 'HOME.EXPLORE' | translate }}</span>
+            <h1 data-aos="fade-up" data-aos-delay="100">{{ 'NAV.CAT_MENU' | translate }}</h1>
+            <p data-aos="fade-up" data-aos-delay="200">{{ 'NAV.EXPLORE_ALL_PRODUCTS' | translate }}</p>
+        </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <div class="container grid-container">
+        <ng-container *ngIf="categories$ | async as categories; else loadingTpl">
+            <div class="categories-grid">
+                <div class="category-card" *ngFor="let cat of $any(categories); let i = index" 
+                     [style.animation-delay]="i * 0.1 + 's'">
+                    <a [routerLink]="['/categories', cat.slug]" class="card-inner">
+                        <div class="img-wrapper">
+                            <img [src]="(cat.imageUrl || 'assets/placeholder-cat.png') | url" [alt]="cat.name">
+                            <div class="overlay"></div>
+                            <div class="icon-sq">
+                                <i class="ri-arrow-right-up-line"></i>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <h3>{{ cat.name }}</h3>
+                                <span class="count">{{ cat.children?.length || 0 }} {{ 'COMMON.SUBCATEGORIES' | translate }}</span>
+                            </div>
+                            <p class="description">{{ cat.description || ('NAV.EXPLORE_ALL_PRODUCTS' | translate) }}</p>
+                            
+                            <!-- Sub-categories preview if exists -->
+                            <div class="subs-preview" *ngIf="cat.children && cat.children.length > 0">
+                                <span class="sub-chip" *ngFor="let sub of cat.children.slice(0, 5)">
+                                    {{ sub.name }}
+                                </span>
+                                <span class="more-chip" *ngIf="cat.children.length > 5">+{{ cat.children.length - 5 }}</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </ng-container>
+
+        <ng-template #loadingTpl>
+            <div class="loading-state">
+                <div class="premium-loader"></div>
+                <span>{{ 'COMMON.LOADING' | translate }}...</span>
+            </div>
+        </ng-template>
+    </div>
+</div>

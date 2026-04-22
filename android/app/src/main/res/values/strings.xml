@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">e-store</string>
+    <string name="title_activity_main">e-store</string>
+    <string name="package_name">com.estore.app</string>
+    <string name="custom_url_scheme">com.estore.app</string>
+</resources>

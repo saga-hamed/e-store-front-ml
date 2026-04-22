@@ -1,0 +1,57 @@
+<div class="product-card group">
+    <!-- Image Section -->
+    <div class="p-image-box" [routerLink]="['/product', product.slug]" [state]="{ product: product }">
+        <img [src]="displayImage | url" [alt]="product.name" class="p-image-el">
+
+        <!-- Discount Badge (sleek) -->
+        <div class="p-discount-badge" *ngIf="product.discountPercentage">
+            -{{product.discountPercentage}}%
+        </div>
+
+        <!-- Hover Actions -->
+        <div class="p-hover-actions">
+            <button class="p-icon-btn" [class.active]="wishlistService.isInWishlist(product.id)"
+                (click)="toggleWishlist($event)"
+                [title]="wishlistService.isInWishlist(product.id) ? ('PRODUCT_CARD.REMOVE_WISHLIST' | translate) : ('PRODUCT_CARD.SAVE_WISHLIST' | translate)">
+                <i [class]="wishlistService.isInWishlist(product.id) ? 'ri-heart-fill' : 'ri-heart-line'"></i>
+            </button>
+            <button class="p-icon-btn" (click)="openQuickView($event)" [title]="'PRODUCT_CARD.QUICK_VIEW' | translate">
+                <i class="ri-eye-line"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Info Section (Tight & Professional) -->
+    <div class="p-details">
+        <div class="p-details-top">
+            <span class="p-cat">{{ categoryName || product.categoryName }}</span>
+            <div class="p-rate">
+                <i class="ri-star-fill"></i>
+                <span>{{product.averageRating | number:'1.1-1'}}</span>
+            </div>
+        </div>
+
+        <h3 class="p-title" [routerLink]="['/product', product.slug]" [state]="{ product: product }">
+            {{product.name}}
+        </h3>
+
+        <div class="p-price-wrap">
+            <div class="price-box">
+                <span class="curr-price">
+                    <small>{{ 'COMMON.EGP' | translate }}</small>
+                    {{product.minPrice | number:'1.2-2'}}
+                </span>
+                <span class="old-price" *ngIf="originalPrice">{{ originalPrice | number:'1.2-2'}}</span>
+            </div>
+            <button class="add-to-cart-btn" [class.is-adding]="isAddingToCart()" [class.is-added]="cartAdded()"
+                (click)="addToCart($event)" [disabled]="isAddingToCart() || cartAdded()" [title]="'PRODUCT.ADD_TO_CART' | translate">
+
+                <span class="btn-text" *ngIf="!isAddingToCart() && !cartAdded()">{{ 'PRODUCT.ADD_TO_CART' | translate }}</span>
+                <i class="ri-shopping-cart-2-line" *ngIf="!isAddingToCart() && !cartAdded()"></i>
+                <i class="ri-loader-4-line spin-icon" *ngIf="isAddingToCart()"></i>
+                <i class="ri-check-line" *ngIf="cartAdded()"></i>
+            </button>
+        </div>
+    </div>
+</div>
+

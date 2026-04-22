@@ -1,0 +1,5 @@
+<app-loader [show]="(loaderService.loading$ | async) || false"></app-loader>
+<router-outlet></router-outlet>
+<app-scroll-to-top></app-scroll-to-top>
+<app-toast></app-toast>
+<app-quick-view></app-quick-view>

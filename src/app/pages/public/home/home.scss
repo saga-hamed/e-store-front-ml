@@ -1,0 +1,400 @@
+@use "../../../../styles/variables" as *;
+
+.home-container {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    padding-top: 55px; // Reduced from 80px
+    transition: background-color 0.4s ease;
+}
+
+.section {
+    padding: 60px 0; // Reduced from 80px
+    position: relative;
+    border-bottom: 1px solid var(--border-soft);
+    margin-bottom: 20px;
+
+    .container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 0 5%;
+    }
+}
+
+.section-header {
+    margin-bottom: 40px;
+    text-align: center;
+    h2 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: var(--text-primary);
+    }
+}
+
+// ── 1. HERO SECTION ──
+.hero-section {
+    padding: 0;
+    background: var(--bg-secondary);
+}
+
+.hero-carousel {
+    position: relative;
+    height: 600px;
+    overflow: hidden;
+
+    .carousel-item {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10%;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+
+        &.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+            z-index: 2;
+
+            .eyebrow {
+                color: var(--accent);
+                font-weight: 850;
+                text-transform: uppercase;
+                font-size: 0.85rem;
+                letter-spacing: 2.5px;
+                display: block;
+                margin-bottom: 1.2rem;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+                font-weight: 1000;
+                line-height: 1.1;
+                margin-bottom: 1.5rem;
+                color: var(--text-primary);
+            }
+
+            p {
+                font-size: 1.1rem;
+                color: var(--text-secondary);
+                margin-bottom: 2.5rem;
+                line-height: 1.6;
+            }
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+
+            img {
+                max-width: 100%;
+                max-height: 450px;
+                object-fit: contain;
+                filter: drop-shadow(0 20px 50px rgba(0,0,0,0.15));
+            }
+        }
+    }
+
+    .carousel-dots {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+        z-index: 10;
+
+        span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border-color);
+            cursor: pointer;
+            transition: 0.4s;
+
+            &.active {
+                background: var(--accent);
+                width: 35px;
+                border-radius: 10px;
+            }
+        }
+    }
+
+    @media (max-width: 992px) {
+        height: auto;
+        padding: 60px 0;
+        .carousel-item {
+            flex-direction: column-reverse;
+            text-align: center;
+            position: relative;
+            padding: 40px 20px;
+            
+            .hero-content h1 { font-size: 3rem; }
+            .hero-image img { max-height: 300px; }
+        }
+    }
+}
+
+// ── 2. OFFERS SECTION ──
+.offers-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+
+    @media (max-width: 992px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.offer-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 28px;
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--card-shadow);
+
+    &:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--card-shadow-hover);
+        border-color: var(--accent);
+    }
+
+    .offer-info {
+        flex: 1;
+        .tag {
+            color: var(--accent);
+            font-weight: 900;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        h3 {
+            font-size: 2rem;
+            font-weight: 950;
+            margin: 15px 0 10px;
+            color: var(--text-primary);
+        }
+        p { 
+            color: var(--text-secondary); 
+            font-weight: 500; 
+            font-size: 1.1rem; 
+            margin-bottom: 25px;
+            max-width: 280px;
+        }
+    }
+
+    .btn-shop-sm {
+        display: inline-flex;
+        align-items: center;
+        background: var(--accent-soft);
+        color: var(--accent);
+        padding: 10px 24px;
+        border-radius: 12px;
+        font-weight: 850;
+        font-size: 0.9rem;
+        transition: 0.3s;
+        border: 1px solid var(--accent-soft);
+
+        &:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateX(8px);
+        }
+    }
+
+    .offer-img {
+        width: 200px;
+        height: 200px;
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.12));
+        }
+    }
+
+    @media (max-width: 576px) {
+        flex-direction: column;
+        text-align: center;
+        padding: 30px;
+        .offer-img { width: 150px; height: 150px; }
+        .offer-info p { max-width: 100%; }
+    }
+}
+
+// ── 3. GAMING SECTION ──
+.gaming-banner {
+    background: var(--bg-secondary);
+    border-radius: 40px;
+    padding: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+    border: 1px solid var(--border-soft);
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 75% 50%, var(--accent-glow), transparent 60%);
+        opacity: 0.4;
+    }
+
+    .gaming-content {
+        flex: 1;
+        max-width: 550px;
+        position: relative;
+        z-index: 2;
+
+        .tag {
+            color: var(--accent);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            font-weight: 1000;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+        }
+    }
+
+    .gaming-image {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        position: relative;
+        z-index: 2;
+
+        img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            filter: drop-shadow(0 30px 60px rgba(0,0,0,0.25));
+        }
+    }
+
+    @media (max-width: 992px) {
+        flex-direction: column;
+        padding: 60px 30px;
+        text-align: center;
+        .gaming-content h2 { font-size: 2.5rem; }
+        .gaming-image img { max-height: 280px; }
+    }
+}
+
+// ── 4. CATEGORIES ──
+.categories-list {
+    display: flex;
+    gap: 35px;
+    overflow-x: auto;
+    padding: 20px 10px 50px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-soft) transparent;
+
+    &::-webkit-scrollbar { height: 8px; }
+    &::-webkit-scrollbar-thumb { background: var(--accent-soft); border-radius: 10px; }
+}
+
+.category-card {
+    flex: 0 0 180px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.4s;
+
+    &:hover {
+        .cat-img { background: var(--accent-soft); transform: translateY(-10px); border-color: var(--accent); }
+        .cat-name { color: var(--accent); }
+    }
+
+    .cat-img {
+        width: 140px;
+        height: 140px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-soft);
+        border-radius: 40px;
+        margin: 0 auto 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.4s;
+        box-shadow: var(--card-shadow);
+
+        img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+    }
+
+    .cat-name {
+        font-weight: 850;
+        font-size: 1.1rem;
+        color: var(--text-primary);
+    }
+}
+
+// ── 5. PRODUCTS ──
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 40px;
+}
+
+// Global button
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #fff;
+    padding: 16px 42px;
+    border-radius: 16px;
+    font-weight: 900;
+    text-decoration: none;
+    transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--accent-hover);
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px var(--accent-glow);
+    }
+}
+
+:host {
+    display: block;
+    width: 100%;
+}

@@ -1,0 +1,179 @@
+<div class="modal-backdrop" *ngIf="show" (click)="close.emit()">
+    <div class="modal-content animate-scale-up product-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div class="title-grp">
+                <h2>{{ 'DASHBOARD_COLLECTIONS.MANAGE_TITLE' | translate }}</h2>
+                <p>{{ 'DASHBOARD_COLLECTIONS.COLLECTION' | translate }}: <strong>{{ collection?.name }}</strong></p>
+            </div>
+            <button class="close-btn" (click)="close.emit()"><i class="ri-close-line"></i></button>
+        </div>
+
+        <div class="modal-body search-body">
+            <div class="search-section">
+                <div class="search-filters">
+                    <div class="search-box">
+                        <i class="ri-search-line"></i>
+                        <input type="text" [(ngModel)]="productSearchTerm" (input)="onSearch()"
+                            [placeholder]="'DASHBOARD_COLLECTIONS.SEARCH_PRODUCTS' | translate">
+                    </div>
+                    <div class="filter-box">
+                        <select [(ngModel)]="selectedCategoryId" (change)="onSearch()" class="filter-select">
+                            <option [ngValue]="null">{{ 'DASHBOARD_COLLECTIONS.ALL_CATEGORIES' | translate }}</option>
+                            <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.name }}</option>
+                        </select>
+                    </div>
+                    <div class="view-controls">
+                        <button class="view-btn" [class.active]="productViewMode === 'list'"
+                            (click)="productViewMode = 'list'" [title]="'DASHBOARD_COLLECTIONS.LIST_VIEW' | translate">
+                            <i class="ri-list-check-2"></i>
+                        </button>
+                        <button class="view-btn" [class.active]="productViewMode === 'grid'"
+                            (click)="productViewMode = 'grid'" [title]="'DASHBOARD_COLLECTIONS.GRID_VIEW' | translate">
+                            <i class="ri-grid-fill"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="selection-toolbar">
+                    <div class="tabs-luxe">
+                        <button class="tab-btn" [class.active]="productTab === 'all'" (click)="productTab = 'all'">
+                            {{ 'DASHBOARD_COLLECTIONS.ALL_PRODUCTS' | translate }} <span class="badge">{{ allProducts.length }}</span>
+                        </button>
+                        <button class="tab-btn" [class.active]="productTab === 'selected'"
+                            (click)="productTab = 'selected'">
+                            {{ 'DASHBOARD_COLLECTIONS.SELECTED' | translate }} <span class="badge">{{ selectedProductIds.length }}</span>
+                        </button>
+                    </div>
+
+                    <div class="action-btns">
+                        <button class="btn-ghost" (click)="selectAllVisible()" [title]="'DASHBOARD_COLLECTIONS.SELECT_PAGE' | translate">
+                            <i class="ri-checkbox-multiple-line"></i> {{ 'DASHBOARD_COLLECTIONS.SELECT_PAGE' | translate }}
+                        </button>
+                        <button class="btn-ghost danger" (click)="clearSelection()" [title]="'DASHBOARD_COLLECTIONS.CLEAR_ALL' | translate">
+                            <i class="ri-delete-back-2-line"></i> {{ 'DASHBOARD_COLLECTIONS.CLEAR_ALL' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="products-selection-list scrollable" [class.grid-mode]="productViewMode === 'grid'">
+                <div *ngIf="isProductsLoading" class="mini-loading">
+                    <div class="spinner-small"></div>
+                    <span>{{ 'DASHBOARD_COLLECTIONS.SEARCHING' | translate }}</span>
+                </div>
+
+                <div *ngIf="!isProductsLoading && displayedProducts.length === 0" class="mini-empty">
+                    <i class="ri-search-eye-line"></i>
+                    <span>{{ (productTab === 'selected' ? 'DASHBOARD_COLLECTIONS.NO_PRODUCTS_SELECTED' : 'DASHBOARD_COLLECTIONS.NO_PRODUCTS_FOUND') | translate }}</span>
+                </div>
+
+                <!-- LIST MODE -->
+                <ng-container *ngIf="!isProductsLoading && productViewMode === 'list'">
+                    <div *ngFor="let product of displayedProducts" class="product-selection-item"
+                        [class.selected]="isProductSelected(product.id)"
+                        [class.expanded]="isProductExpanded(product.id)" (click)="toggleProduct(product.id)">
+
+                        <div class="item-main">
+                            <div class="item-check">
+                                <i
+                                    [class]="isProductSelected(product.id) ? 'ri-checkbox-fill' : 'ri-checkbox-blank-line'"></i>
+                            </div>
+
+                            <div class="item-img">
+                                <img [src]="(product.images && product.images.length > 0) ? (product.images[0].imageUrl | url) : 'https://placehold.co/100x100/f1f5f9/64748b?text=No+Img'"
+                                    onerror="this.onerror=null;this.src='https://placehold.co/100x100/f1f5f9/64748b?text=?'"
+                                    alt="">
+                                <div class="img-badge" *ngIf="product.discountPercentage">
+                                    -{{ product.discountPercentage }}%
+                                </div>
+                            </div>
+
+                            <div class="item-info">
+                                <div class="info-top">
+                                    <span class="p-category">{{ product.categoryName }}</span>
+                                    <div class="p-rating" *ngIf="product.averageRating > 0">
+                                        <i class="ri-star-fill"></i>
+                                        <span>{{ product.averageRating | number:'1.1-1' }}</span>
+                                    </div>
+                                </div>
+                                <span class="p-name">{{ product.name }}</span>
+                                <div class="info-bottom">
+                                    <div class="p-price">
+                                        <span *ngIf="product.minPrice === product.maxPrice">${{ product.minPrice |
+                                            number:'1.2-2' }}</span>
+                                        <span *ngIf="product.minPrice !== product.maxPrice">${{ product.minPrice |
+                                            number:'1.0-0' }} - ${{ product.maxPrice | number:'1.2-2' }}</span>
+                                    </div>
+                                    <div class="p-stock"
+                                        [class.out]="product.variants && product.variants.length > 0 && product.variants[0].stockQuantity <= 0">
+                                        <i class="ri-stack-line"></i>
+                                        <span>{{ (product.variants && product.variants.length > 0 && product.variants[0].stockQuantity > 0) ? 
+                                            ('DASHBOARD_COLLECTIONS.IN_STOCK' | translate:{value: product.variants[0].stockQuantity}) : 
+                                            ('DASHBOARD_COLLECTIONS.OUT_OF_STOCK' | translate) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="btn-expand" (click)="toggleProductDetails(product.id, $event)">
+                                <i
+                                    [class]="isProductExpanded(product.id) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                            </button>
+                        </div>
+
+                        <div class="item-details animate-fade-in" *ngIf="isProductExpanded(product.id)"
+                            (click)="$event.stopPropagation()">
+                            <div class="details-grid">
+                                <div class="detail-group" *ngIf="product.summary">
+                                    <label>{{ 'DASHBOARD_PRODUCTS.SUMMARY' | translate }}</label>
+                                    <p>{{ product.summary }}</p>
+                                </div>
+                                <div class="detail-group">
+                                    <label>{{ 'DASHBOARD_CATEGORIES.DESCRIPTION_LABEL' | translate }}</label>
+                                    <p>{{ product.description || ('DASHBOARD_COLLECTIONS.NO_DESCRIPTION' | translate) }}</p>
+                                </div>
+                                <div class="detail-meta">
+                                    <span><i class="ri-time-line"></i> {{ 'DASHBOARD_COLLECTIONS.ADDED' | translate }}: {{ product.createdAt | date:'short'
+                                        }}</span>
+                                    <span><i class="ri-eye-line"></i> {{ 'DASHBOARD_COLLECTIONS.VIEWS' | translate }}: {{ product.viewCount }}</span>
+                                    <span><i class="ri-shopping-bag-line"></i> {{ 'DASHBOARD_COLLECTIONS.SOLD' | translate }}: {{ product.totalSold }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- GRID MODE -->
+                <ng-container *ngIf="!isProductsLoading && productViewMode === 'grid'">
+                    <div *ngFor="let product of displayedProducts" class="grid-card"
+                        [class.selected]="isProductSelected(product.id)" (click)="toggleProduct(product.id)">
+                        <div class="card-check">
+                            <i
+                                [class]="isProductSelected(product.id) ? 'ri-checkbox-fill' : 'ri-checkbox-blank-line'"></i>
+                        </div>
+                        <div class="card-img">
+                            <img [src]="(product.images && product.images.length > 0) ? (product.images[0].imageUrl | url) : 'https://placehold.co/150x150/f1f5f9/64748b?text=No+Img'"
+                                onerror="this.onerror=null;this.src='https://placehold.co/150x150/f1f5f9/64748b?text=?'"
+                                alt="">
+                            <div class="card-badge" *ngIf="product.discountPercentage">
+                                -{{ product.discountPercentage }}%
+                            </div>
+                        </div>
+                        <div class="card-info">
+                            <span class="c-cat">{{ product.categoryName }}</span>
+                            <span class="c-name" [title]="product.name">{{ product.name }}</span>
+                            <span class="c-price">${{ product.minPrice | number:'1.2-2' }}</span>
+                        </div>
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="close.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+            <button type="button" class="btn-primary" (click)="saveProductAssociations()" [disabled]="isSaving">
+                <span *ngIf="!isSaving">{{ 'DASHBOARD_COLLECTIONS.SAVE_SELECTION' | translate }}</span>
+                <span *ngIf="isSaving">{{ 'DASHBOARD_COLLECTIONS.UPDATING' | translate }}</span>
+            </button>
+        </div>
+    </div>
+</div>

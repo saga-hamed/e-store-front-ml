@@ -1,0 +1,37 @@
+<div class="support-page" [class.faq-active]="activeTab === 'faq'">
+  <header class="support-hero">
+    <div class="hero-bg">
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+    </div>
+    
+    <div class="hero-content">
+      <div class="label-badge">{{ 'SUPPORT.TITLE' | translate }}</div>
+      <h1 class="hero-title">{{ 'SUPPORT.TITLE' | translate }}</h1>
+      <p class="hero-subtitle">{{ 'SUPPORT.SUBTITLE' | translate }}</p>
+
+      <div class="support-tabs">
+        <button class="tab-btn" [class.active]="activeTab === 'ticket'" (click)="setActiveTab('ticket')">
+          <i class="ri-ticket-2-line"></i>
+          <span>{{ 'SUPPORT.SUBMIT_TICKET' | translate }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="activeTab === 'faq'" (click)="setActiveTab('faq')">
+          <i class="ri-question-line"></i>
+          <span>{{ 'SUPPORT.FAQ' | translate }}</span>
+        </button>
+        <div class="tab-indicator" [style.transform]="activeTab === 'ticket' ? 'translateX(0)' : (langService.currentLang() === 'ar' ? 'translateX(-100%)' : 'translateX(100%)')"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="support-content container fade-in-up">
+    <div class="view-wrapper">
+      <div class="ticket-view" *ngIf="activeTab === 'ticket'">
+        <app-support-tickets></app-support-tickets>
+      </div>
+      <div class="faq-view" *ngIf="activeTab === 'faq'">
+        <app-support-faq (switchToTicket)="setActiveTab('ticket')"></app-support-faq>
+      </div>
+    </div>
+  </main>
+</div>

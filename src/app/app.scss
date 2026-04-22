@@ -1,0 +1,38 @@
+[dir='rtl'] {
+  font-family: 'Cairo', 'Outfit', sans-serif !important; 
+  
+  .nav-links {
+    margin-right: auto;
+    margin-left: unset;
+    
+    @media (max-width: 900px) {
+        margin-right: unset;
+    }
+  }
+  
+  .ri-arrow-right-s-line, .ri-arrow-right-line, .ri-arrow-right-up-line {
+    display: inline-block;
+    transform: rotate(180deg);
+  }
+
+  // Prevents double rotation if already rotated in component CSS
+  .no-flip {
+    transform: none !important;
+  }
+  
+  // Flip specific icons
+  .ri-login-box-line, .ri-logout-box-line, .ri-send-plane-fill {
+     display: inline-block;
+     transform: scaleX(-1);
+  }
+
+  .breadcrumb-separator {
+    transform: rotate(180deg);
+  }
+}
+
+// Global tokens for localization
+:root {
+  --font-en: 'Outfit', sans-serif;
+  --font-ar: 'Cairo', sans-serif;
+}

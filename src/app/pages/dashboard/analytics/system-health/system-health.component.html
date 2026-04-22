@@ -1,0 +1,78 @@
+<div class="health-container">
+    <header class="page-header">
+        <div class="header-content">
+            <h1 class="page-title">{{ 'DASHBOARD_ANALYTICS.ETL_LOGS_TITLE' | translate }}</h1>
+            <p class="page-subtitle">{{ 'DASHBOARD_ANALYTICS.ETL_LOGS_SUB' | translate }}</p>
+        </div>
+        <div class="actions">
+            <button class="etl-btn" (click)="triggerEtl()" [disabled]="isRefreshing">
+                <i class="ri-play-circle-line"></i>
+                <span>{{ 'DASHBOARD_ANALYTICS.RUN_ETL' | translate }}</span>
+            </button>
+            <button class="refresh-btn" (click)="loadLogs()" [class.loading]="isRefreshing" [title]="'COMMON.REFRESH' | translate">
+                <i class="ri-refresh-line"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="logs-section">
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="etl-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_JOB' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_STATUS' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_START' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_DURATION' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_ROWS' | translate }}</th>
+                            <th>{{ 'DASHBOARD_ANALYTICS.TABLE_MESSAGE' | translate }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let log of syncLogs" [class.new-log]="log.status === 'Running'">
+                            <td class="job-name">
+                                <div class="name-wrap">
+                                    <i class="ri-settings-line"></i>
+                                    <span>{{ log.jobName }}</span>
+                                </div>
+                            </td>
+                            <td [attr.data-label]="'DASHBOARD_ANALYTICS.TABLE_STATUS' | translate">
+                                <span class="status-badge" [ngClass]="getStatusClass(log.status)">
+                                    <i [class]="getStatusIcon(log.status)"></i>
+                                    {{ log.status }}
+                                </span>
+                            </td>
+                            <td [attr.data-label]="'DASHBOARD_ANALYTICS.TABLE_START' | translate">
+                                {{ log.startTime | date:'medium' }}
+                            </td>
+                            <td [attr.data-label]="'DASHBOARD_ANALYTICS.TABLE_DURATION' | translate">
+                                <ng-container *ngIf="log.endTime; else running">
+                                    {{ log.endTime | date:'shortTime' }}
+                                </ng-container>
+                                <ng-template #running>
+                                    <span class="pulsing-text">Active...</span>
+                                </ng-template>
+                            </td>
+                            <td class="rows-count" [attr.data-label]="'DASHBOARD_ANALYTICS.TABLE_ROWS' | translate">
+                                <span class="count-badge">{{ log.rowsAffected }} rows</span>
+                            </td>
+                            <td class="error-msg" [attr.data-label]="'DASHBOARD_ANALYTICS.TABLE_MESSAGE' | translate">
+                                <span class="msg-text" [title]="log.errorMessage || ''">
+                                    {{ log.errorMessage || 'No issues detected' }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr *ngIf="syncLogs.length === 0 && !isLoading">
+                            <td colspan="6" class="empty-state">
+                                <i class="ri-database-2-line"></i>
+                                <p>{{ 'DASHBOARD_ANALYTICS.NO_LOGS' | translate }}</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

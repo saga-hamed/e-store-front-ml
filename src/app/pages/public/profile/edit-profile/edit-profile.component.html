@@ -1,0 +1,82 @@
+<div class="edit-profile-page">
+    <header class="edit-header">
+        <a routerLink="/profile" class="back-link">
+            <i class="ri-arrow-left-line"></i> <span>{{ 'PROFILE.EDIT.BACK_TO_PROFILE' | translate }}</span>
+        </a>
+        <h1>{{ 'PROFILE.EDIT.TITLE' | translate }}</h1>
+        <p>{{ 'PROFILE.EDIT.SUBTITLE' | translate }}</p>
+    </header>
+
+
+    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="edit-form">
+        <!-- Visual Assets -->
+        <section class="edit-section visual-assets">
+            <h3>{{ 'PROFILE.EDIT.VISUAL_IDENTITY' | translate }}</h3>
+            <div class="visual-grid">
+                <!-- Cover Selection -->
+                <div class="field-item full-width">
+                    <label>{{ 'PROFILE.EDIT.COVER_IMAGE' | translate }}</label>
+                    <div class="cover-dropzone"
+                        [style.backgroundImage]="coverPreview ? 'url(' + coverPreview + ')' : 'none'">
+                        <div class="dropzone-overlay">
+                            <label for="coverInput" class="btn-minimal">
+                                <i class="ri-image-add-line"></i> {{ 'PROFILE.EDIT.UPDATE_COVER' | translate }}
+                            </label>
+                            <input type="file" id="coverInput" (change)="onCoverChange($event)" hidden accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Avatar Selection -->
+                <div class="field-item avatar-picker">
+                    <label>{{ 'PROFILE.EDIT.PROFILE_IMAGE' | translate }}</label>
+                    <div class="avatar-current">
+                        <img [src]="avatarPreview || 'assets/images/default-avatar.png'" alt="Avatar">
+                        <label for="avatarInput" class="avatar-edit-badge">
+                            <i class="ri-pencil-line"></i>
+                        </label>
+                        <input type="file" id="avatarInput" (change)="onAvatarChange($event)" hidden accept="image/*">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Identity Section -->
+        <section class="edit-section">
+            <h3>{{ 'PROFILE.EDIT.BASIC_INFO' | translate }}</h3>
+            <div class="field-grid">
+                <div class="field-item">
+                    <label>{{ 'PROFILE.EDIT.FIRST_NAME' | translate }}</label>
+                    <input type="text" formControlName="firstName" [placeholder]="'PROFILE.EDIT.FIRST_NAME' | translate">
+                </div>
+                <div class="field-item">
+                    <label>{{ 'PROFILE.EDIT.LAST_NAME' | translate }}</label>
+                    <input type="text" formControlName="lastName" [placeholder]="'PROFILE.EDIT.LAST_NAME' | translate">
+                </div>
+                <div class="field-item">
+                    <label>{{ 'PROFILE.EDIT.JOB_TITLE' | translate }}</label>
+                    <input type="text" formControlName="jobTitle" [placeholder]="'PROFILE.EDIT.JOB_PLACEHOLDER' | translate">
+                </div>
+                <div class="field-item">
+                    <label>{{ 'PROFILE.EDIT.PHONE_NUMBER' | translate }}</label>
+                    <input type="text" formControlName="phoneNumber" placeholder="+00 000 000 000">
+                </div>
+            </div>
+            <div class="field-item full-width">
+                <label>{{ 'PROFILE.EDIT.BIO' | translate }}</label>
+                <textarea formControlName="bio" rows="4" [placeholder]="'PROFILE.EDIT.BIO_PLACEHOLDER' | translate"></textarea>
+            </div>
+        </section>
+
+
+        <!-- Actions -->
+        <div class="edit-actions">
+            <button type="button" routerLink="/profile" class="btn-text">{{ 'PROFILE.EDIT.DISCARD' | translate }}</button>
+            <button type="submit" class="btn-primary" [disabled]="isSaving || profileForm.invalid">
+                <span *ngIf="!isSaving">{{ 'PROFILE.EDIT.SAVE' | translate }}</span>
+                <span *ngIf="isSaving">{{ 'PROFILE.EDIT.SAVING' | translate }}</span>
+                <div class="minimal-spinner small" *ngIf="isSaving"></div>
+            </button>
+        </div>
+    </form>
+</div>

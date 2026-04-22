@@ -1,0 +1,43 @@
+<div class="faq-view-wrapper fade-in-up">
+  <div class="faq-header text-center mb-5">
+    <h2>{{ 'SUPPORT.FAQ_SECTION.TITLE' | translate }}</h2>
+    <p>{{ 'SUPPORT.FAQ_SECTION.SUBTITLE' | translate }}</p>
+  </div>
+
+  <app-loader [show]="isLoading"></app-loader>
+
+  <div *ngIf="!isLoading && faqs.length === 0" class="empty-state glass-card text-center">
+    <div class="empty-icon"><i class="ri-search-eye-line"></i></div>
+    <h3>{{ 'COMMON.NO_DATA' | translate }}</h3>
+    <p>{{ 'SUPPORT.FAQ_SECTION.STILL_HAVE_QUESTIONS' | translate }}</p>
+    <button class="btn-primary" (click)="onSwitchToTicket()">{{ 'SUPPORT.FAQ_SECTION.CONTACT_SUPPORT' | translate }}</button>
+  </div>
+
+  <div *ngIf="!isLoading && faqs.length > 0" class="faq-grid">
+    <div *ngFor="let item of faqs" class="faq-card glass-card">
+      <div class="card-inner">
+        <div class="question-row">
+          <div class="q-icon"><i class="ri-question-line"></i></div>
+          <h4 dir="auto">{{ item.question }}</h4>
+        </div>
+        <div class="answer-row">
+          <p dir="auto">{{ item.answer }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="faq-footer-contact glass-card" *ngIf="!isLoading">
+    <div class="contact-visual">
+      <i class="ri-customer-service-2-line"></i>
+    </div>
+    <div class="contact-text">
+      <h3>{{ 'SUPPORT.FAQ_SECTION.STILL_HAVE_QUESTIONS' | translate }}</h3>
+      <p>{{ 'SUPPORT.TICKET.SUBTITLE' | translate }}</p>
+    </div>
+    <button class="contact-btn elite-btn" (click)="onSwitchToTicket()">
+      <span>{{ 'SUPPORT.FAQ_SECTION.CONTACT_SUPPORT' | translate }}</span>
+      <i class="ri-arrow-right-line"></i>
+    </button>
+  </div>
+</div>
